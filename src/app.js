@@ -1,5 +1,7 @@
 const express = require('express');
 const path = require('node:path');
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
 const createSessionMiddleware = require('./middleware/session');
 const csrf = require('./middleware/csrf');
 const cartLocals = require('./middleware/cartLocals');
@@ -17,6 +19,7 @@ function createApp({
   orders = orderService,
   sessionStore,
   sessionSecret,
+  postRateLimit = 30,
 } = {}) {
   const app = express();
 
@@ -34,8 +37,9 @@ function createApp({
       timeStyle: 'short',
     }).format(new Date(date));
 
+  app.use(helmet());
   app.use(express.static(path.join(__dirname, 'public')));
-  app.use(express.urlencoded({ extended: false }));
+  app.use(express.urlencoded({ extended: false, limit: '10kb', parameterLimit: 100 }));
   const sessionMiddleware = createSessionMiddleware({
     secret: sessionSecret,
     store: sessionStore,
@@ -43,6 +47,27 @@ function createApp({
   app.use(sessionMiddleware);
   app.locals.sessionStore = sessionMiddleware.store;
   app.use(cartLocals);
+  const postLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: postRateLimit,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler(req, res) {
+      if (req.accepts(['html', 'json']) === 'json') {
+        return res
+          .status(429)
+          .json({ error: 'Too many requests. Please try again later.' });
+      }
+      return res.status(429).render('errors/429', {
+        title: 'Too many requests',
+        cartCount: res.locals.cartCount || 0,
+      });
+    },
+  });
+  app.use((req, res, next) => {
+    if (req.method !== 'POST') return next();
+    return postLimiter(req, res, next);
+  });
   app.use(csrf);
 
   app.get('/health', (req, res) => {
@@ -55,16 +80,29 @@ function createApp({
   app.use(createOrdersRouter(orders));
 
   app.use((req, res) => {
-    res.status(404).render('errors/404', {
+    res.status(404).render('errors/page-404', {
       title: 'Page not found',
     });
   });
 
   app.use((error, req, res, next) => {
-    console.error(error);
     if (res.headersSent) return next(error);
+    if (error.status === 413 || error.type === 'entity.too.large') {
+      return res.status(413).render('errors/413', {
+        title: 'Request is too large',
+        cartCount: res.locals.cartCount || 0,
+      });
+    }
+    if (error.status >= 400 && error.status < 500) {
+      return res.status(error.status).render('errors/400', {
+        title: 'Request could not be processed',
+        cartCount: res.locals.cartCount || 0,
+      });
+    }
+    console.error(error);
     return res.status(500).render('errors/500', {
       title: 'Something went wrong',
+      cartCount: res.locals.cartCount || 0,
     });
   });
 

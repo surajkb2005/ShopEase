@@ -6,9 +6,9 @@ outside the current scope.
 
 ## Project status
 
-**Phase 5 is complete locally.** Products, session-backed cart, checkout, and
-order summaries are available with local MySQL. Live deployment verification
-is pending.
+**Phases 0–6 are complete locally.** Products, session-backed cart, checkout,
+order summaries, and basic request hardening are available with local MySQL.
+Live deployment verification is pending.
 
 The phase-by-phase scope, progress, and testing instructions are maintained in
 [BUILD_PROGRESS.md](./BUILD_PROGRESS.md).
@@ -54,6 +54,18 @@ Seed setup is safe to repeat: it creates the schema if missing and leaves
 existing products unchanged. Cart tests use an in-memory test session store;
 the local app uses the configured MySQL session store.
 
+The standard test command does not need MySQL. For the real order transaction
+test, create a separate local database such as `shop_test`, set
+`TEST_DATABASE_URL` in `.env` to that database, then run:
+
+```powershell
+npm run test:db
+```
+
+The test refuses remote hosts or database names that do not end in `_test`. It
+checks order idempotency, concurrent checkout submissions, stock reduction, and
+transaction rollback, then removes its temporary records.
+
 On the cart page, change the quantity and move focus away from the field. The
 line total, cart total, and item counts update without a page reload. The
 Update button remains available as a regular form fallback.
@@ -62,6 +74,10 @@ Checkout validates delivery details, checks stock inside a database
 transaction, and stores an order summary in the placing session. Replaying a
 checkout submission uses its unique token to avoid creating a second order.
 Payment details are not collected.
+
+The app also enables Helmet security headers, limits URL-encoded POST bodies to
+10 KB, rate-limits POST requests, and uses friendly error pages without sending
+stack traces to visitors.
 
 ## Deploy the skeleton to Render
 
