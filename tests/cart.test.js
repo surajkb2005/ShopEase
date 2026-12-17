@@ -66,7 +66,7 @@ test('adding the same product increases its session quantity', async () => {
 
   const cart = await agent.get('/cart').expect(200);
   assert.match(cart.text, /value="2"/);
-  assert.match(cart.text, /Cart <strong>2<\/strong>/);
+  assert.match(cart.text, /Cart <strong data-cart-count>2<\/strong>/);
   assert.match(cart.text, /\$159\.98/);
 });
 
@@ -97,6 +97,59 @@ test('cart quantity can be updated and item removed', async () => {
 
   const emptyCart = await agent.get('/cart').expect(200);
   assert.match(emptyCart.text, /Your cart is empty/);
+});
+
+test('JSON quantity update returns refreshed item and total values', async () => {
+  const agent = request.agent(createTestApp());
+  const csrfToken = await getCsrfToken(agent);
+
+  await agent
+    .post('/cart/items')
+    .type('form')
+    .send({ _csrf: csrfToken, productId: '42', quantity: '1' })
+    .expect(303);
+
+  const response = await agent
+    .post('/cart/items/42')
+    .set('Accept', 'application/json')
+    .set('X-CSRF-Token', csrfToken)
+    .type('form')
+    .send({ quantity: '3' })
+    .expect(200);
+
+  assert.deepEqual(Object.keys(response.body).sort(), [
+    'count',
+    'items',
+    'totalCents',
+  ]);
+  assert.equal(response.body.count, 3);
+  assert.equal(response.body.totalCents, 23997);
+  assert.deepEqual(response.body.items, [
+    {
+      id: 42,
+      name: 'Demo Headphones',
+      priceCents: 7999,
+      quantity: 3,
+      lineTotalCents: 23997,
+    },
+  ]);
+});
+
+test('JSON quantity update returns a structured stock error', async () => {
+  const agent = request.agent(createTestApp());
+  const csrfToken = await getCsrfToken(agent);
+
+  const response = await agent
+    .post('/cart/items/42')
+    .set('Accept', 'application/json')
+    .set('X-CSRF-Token', csrfToken)
+    .type('form')
+    .send({ quantity: '6' })
+    .expect(409);
+
+  assert.deepEqual(response.body, {
+    error: 'Only 5 are currently in stock.',
+  });
 });
 
 test('invalid quantities and quantities above stock are rejected', async () => {
@@ -141,4 +194,17 @@ test('POST requests without a valid CSRF token are rejected', async () => {
     .expect(403);
 
   assert.match(response.text, /This request couldn't be verified/);
+});
+
+test('JSON POST requests without a valid CSRF token return JSON errors', async () => {
+  const response = await request(createTestApp())
+    .post('/cart/items/42')
+    .set('Accept', 'application/json')
+    .type('form')
+    .send({ quantity: '1', _csrf: 'wrong-token' })
+    .expect(403);
+
+  assert.deepEqual(response.body, {
+    error: 'Refresh the page and try again.',
+  });
 });

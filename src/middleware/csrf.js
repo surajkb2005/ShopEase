@@ -18,6 +18,9 @@ function csrf(req, res, next) {
     submittedBuffer.length !== expectedBuffer.length ||
     !crypto.timingSafeEqual(submittedBuffer, expectedBuffer)
   ) {
+    if (req.accepts(['html', 'json']) === 'json') {
+      return res.status(403).json({ error: 'Refresh the page and try again.' });
+    }
     return res.status(403).render('errors/403', {
       title: 'Request could not be verified',
     });

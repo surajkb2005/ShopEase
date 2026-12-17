@@ -54,6 +54,10 @@ Seed setup is safe to repeat: it creates the schema if missing and leaves
 existing products unchanged. Cart tests use an in-memory test session store;
 the local app uses the configured MySQL session store.
 
+On the cart page, change the quantity and move focus away from the field. The
+line total, cart total, and item counts update without a page reload. The
+Update button remains available as a regular form fallback.
+
 ## Deploy the skeleton to Render
 
 After the deployment changes are pushed to GitHub:

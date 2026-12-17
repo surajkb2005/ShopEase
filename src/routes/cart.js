@@ -8,11 +8,32 @@ function createCartRouter(service = cartService) {
 
   async function renderCart(req, res, { status = 200, error } = {}) {
     const cart = await service.getCart(req.session.cart || {});
+    if (wantsJson(req)) {
+      if (error) return res.status(status).json({ error });
+      return res.status(status).json({
+        items: cart.items.map(
+          ({ id, name, price_cents, quantity, lineTotalCents }) => ({
+            id,
+            name,
+            priceCents: price_cents,
+            quantity,
+            lineTotalCents,
+          })
+        ),
+        totalCents: cart.totalCents,
+        count: cart.itemCount,
+      });
+    }
+
     return res.status(status).render('cart/index', {
       title: 'ShopEase | Your cart',
       ...cart,
       error,
     });
+  }
+
+  function wantsJson(req) {
+    return req.accepts(['html', 'json']) === 'json';
   }
 
   function getValidationMessage(result) {
@@ -65,6 +86,7 @@ function createCartRouter(service = cartService) {
         parsed.data.id,
         parsed.data.quantity
       );
+      if (wantsJson(req)) return renderCart(req, res);
       return res.redirect(303, '/cart');
     } catch (error) {
       if (!(error instanceof CartError)) throw error;
