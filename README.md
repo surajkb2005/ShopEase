@@ -46,6 +46,18 @@ endpoint should return `{"status":"ok"}` with HTTP 200. Run `npm audit` to check
 the installed dependencies. Automated feature tests will be added in later
 phases.
 
+## Deploy the skeleton to Render
+
+After the Phase 1 changes are pushed to GitHub:
+
+1. In Render, choose **New → Blueprint** and connect the ShopEase repository.
+2. Deploy the `render.yaml` Blueprint. It creates a free Node web service and
+   generates `SESSION_SECRET` automatically.
+3. Open the service URL. Confirm `/` shows the ShopEase page and `/health`
+   returns `{"status":"ok"}`.
+
+The public deployment is complete only after both URLs respond successfully.
+
 ## Planned test flow
 
 Once implemented, the main manual flow will be:

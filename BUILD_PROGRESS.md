@@ -56,15 +56,15 @@ if the implementation requires it.
 
 ## Phase checklist
 
-Phase 0 is **Complete**; Phases 1–8 are **Not started**. Work on the next phase
-begins only after the user asks for it. After each phase, record a brief change
-summary, the tests run and their results, and any remaining issue here. Stop at
-that phase's acceptance criteria.
+Phase 0 is **Complete**; Phase 1 deployment configuration is prepared and its
+public deployment is pending; Phases 2–8 are **Not started**. Proceed phase by
+phase after the user reviews and approves. Record a brief change summary, tests,
+and any remaining issue here, then stop at that phase's acceptance criteria.
 
 | Phase | Goal and planned work | What/how to test | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
 | 0. Setup | Initialize the project, npm scripts, environment example, ignore rules, dependency set, and minimal Express app. | Run `npm run dev`; request `/` and `/health`; run `npm audit`. | Home page and health endpoint respond successfully; required scripts and config template exist. | Complete |
-| 1. Deploy skeleton | Deploy the minimal app to Render and configure its environment and proxy settings. | Open the public URL and confirm the page loads over HTTPS. | Public skeleton URL works. | Not started |
+| 1. Deploy skeleton | Configure the app for Render's proxy and add a Blueprint for a free Node web service with health check and generated session secret. Deploy the Blueprint from the connected GitHub repository. | After deployment, open the public URL; confirm `/` shows the ShopEase page and `/health` returns HTTP 200 with `{"status":"ok"}`. | Public skeleton URL works over HTTPS. | Deployment pending |
 | 2. Products | Create/seed the schema and catalogue; implement product list and details, stock status, and friendly not-found behavior. | Load the home page and product details; try an unknown and non-numeric product ID; verify seed can be run repeatedly. | Products are browsable locally and on the deployed app. | Not started |
 | 3. Cart | Add persistent MySQL-backed sessions, CSRF protection, and add/set-quantity/remove cart actions with validation. | Add a product, add it again, update quantity, remove it, submit invalid quantities, refresh, and restart the server to check persistence. | Cart actions work and the cart survives refresh and server restart. | Not started |
 | 4. Dynamic totals | Calculate prices and totals from current database product data; add JSON cart updates and progressive enhancement. | Change a quantity; compare the on-page total and item count with the total after a full refresh. | Totals update without reload and remain correct after refresh. | Not started |
@@ -86,6 +86,19 @@ that phase's acceptance criteria.
   22.20.0. The smoke test passed on Node 22; validate with Node 24 before
   deployment. Database and cloud setup remain for later phases.
 
+### Phase 1 — Deployment configuration ready; live deploy pending
+- Updated: Enabled one-hop proxy trust in Express; added `render.yaml` with
+  `npm ci`, `npm start`, `/health`, production mode, and a generated session
+  secret. Pinned Node 24 configuration to `24.24.0` and documented the short
+  Render Blueprint setup in the README.
+- Tested: `npm ci` passed; `npm audit` reports zero vulnerabilities; local
+  `npm start` served `/` and `/health` successfully on a Render-style `PORT`;
+  Express proxy trust is set to one hop; lockfile engine metadata matches.
+- Follow-up: The live service cannot be created until these changes are
+  committed/pushed and the Blueprint is deployed from the Render account. Then
+  verify the public home page and `/health`. Local runtime is Node 22.20.0, not
+  the configured Node 24.24.0.
+
 For each completed phase, add one concise entry in this format:
 
 ```text
@@ -101,8 +114,9 @@ For each completed phase, add one concise entry in this format:
   variable names only.
 - Use a separate test database. Do not run tests or seed scripts against live
   data unless the user explicitly authorizes that operation.
-- The GitHub `origin` remote is connected. The repository has no commits yet;
-  nothing has been committed or pushed.
-- TiDB/Render setup and deployment require user confirmation.
+- The GitHub `origin` remote is connected; commit/push is done only after the
+  user reviews and approves the phase.
+- Render Blueprint deployment requires the connected GitHub changes and
+  verification from the Render account.
 - Commit only after the user reviews and approves the phase.
 
