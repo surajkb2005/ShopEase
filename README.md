@@ -1,26 +1,30 @@
 # ShopEase
 
-ShopEase is planned as a small e-commerce MVP with a product catalogue,
-shopping cart, checkout, and order summary. Payments and user accounts are
-outside the current scope.
+ShopEase is a small e-commerce MVP with a product catalogue, shopping cart,
+checkout, and order summary. Payments and user accounts are outside the current
+scope.
+
+## Live Demo
+[Open ShopEase](https://shopease-ybdo.onrender.com/)
 
 ## Project status
 
-**Phases 0–6 are complete locally.** Products, session-backed cart, checkout,
-order summaries, and basic request hardening are available with local MySQL.
-Live deployment verification is pending.
+The public Render site is available. Read-only checks confirmed the home page,
+health endpoint, product detail, and empty cart. A live checkout was not
+submitted because it would store an order and customer details; use a local
+test database for full checkout verification.
 
 The phase-by-phase scope, progress, and testing instructions are maintained in
 [BUILD_PROGRESS.md](./BUILD_PROGRESS.md).
 
-## Planned stack
+## Technology
 
 - Node.js 24 and Express 5
 - EJS, plain CSS, and vanilla JavaScript
-- MySQL with `mysql2`
-- Server-side sessions
+- MySQL-compatible database with `mysql2`
+- MySQL-backed server-side sessions
 - `node:test` and Supertest
-- Render hosting and TiDB Cloud database, subject to user confirmation
+- Render hosting
 
 ## Local setup
 
@@ -28,13 +32,14 @@ Use Node.js 24 or newer (`.nvmrc` specifies 24.24.0). Product prices are
 stored as integer cents and displayed in USD.
 
 ```powershell
-npm install
+npm ci
 Copy-Item .env.example .env
 mysql -u root -p -e "CREATE DATABASE shop;"
 npm run db:setup
 npm run dev
 ```
 
+If `.env` already exists, skip the copy command.
 Set `DATABASE_URL` in `.env` to a MySQL account that can access the `shop`
 database, and replace the `SESSION_SECRET` placeholder with a random private
 value. Keep credentials out of Git. For local MySQL, set `DB_SSL=false`; set it
@@ -75,6 +80,16 @@ transaction, and stores an order summary in the placing session. Replaying a
 checkout submission uses its unique token to avoid creating a second order.
 Payment details are not collected.
 
+## Design decisions and limitations
+
+- Prices are stored as integer cents; totals and available stock are checked
+  from the database, not trusted from browser input.
+- Cart state is held in server-side sessions. Checkout uses a database
+  transaction and a unique token to avoid duplicate orders on replay.
+- Order summaries are available only in the session that placed the order.
+- There are no user accounts, payment processing, admin tools, or production
+  operations/monitoring. This is a learning/demo MVP, not a production shop.
+
 The app also enables Helmet security headers, limits URL-encoded POST bodies to
 10 KB, rate-limits POST requests, and uses friendly error pages without sending
 stack traces to visitors.
@@ -113,20 +128,23 @@ Use disposable test data; the checkout stores customer details in the hosted
 database, and the sample app has no payment processing or production-grade
 operations.
 
-## Planned test flow
+## Verification
 
-The main manual flow is:
+Run the automated route and hardening tests with `npm test`. For database
+transaction coverage, configure `TEST_DATABASE_URL` to a separate local
+database ending in `_test` and run `npm run test:db`. Never point automated
+tests at the hosted database.
 
-1. Browse products and open a product detail page.
-2. Add items to the cart; change a quantity and remove an item.
-3. Confirm totals and cart contents.
-4. Go to checkout, submit invalid details, and confirm errors while entered
-   values remain in the form.
-5. Place an order with valid test details.
-6. Confirm the summary, total, delivery details, reduced stock, and empty cart.
-7. Replay the same checkout submission and confirm it does not create another
-   order. Open the order URL in another session and confirm access is denied.
+For a manual end-to-end test, use the local app and test database:
 
-Automated and transaction tests must use a separate test database, never live
-data.
+1. Browse products, open a detail page, add an item, and update its quantity.
+2. Confirm line totals, cart total, and item counts; remove an item.
+3. Submit invalid checkout details and confirm validation messages.
+4. Place an order using fictional customer details. Confirm the order summary,
+   total, reduced stock, and empty cart.
+5. Replay the same checkout token and confirm only one order exists. Open the
+   order in another session and confirm access is denied.
+
+The public smoke checks are read-only. Do not submit a live checkout unless you
+intend to create a persistent order record; the app does not process payments.
 

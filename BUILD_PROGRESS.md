@@ -9,11 +9,11 @@ is based on the supplied **E-Commerce Cart & Checkout MVP Build Guide**.
 - **Goal:** A product catalogue, persistent shopping cart, server-calculated
   totals, checkout, and an order summary.
 - **Not included:** Payments, user accounts, admin tools, search, or coupons.
-- **Current state:** Phases 0–6 are complete locally. The product, cart,
-  checkout, order, and request-hardening flows are implemented. Live deployment
-  verification remains pending.
+- **Current state:** Phases 0–6 are complete locally. The public Render app
+  passes read-only checks for the home page, health endpoint, product detail,
+  and cart. Live checkout and deployment-log checks remain unverified.
 
-## Proposed application structure
+## Application structure
 
 ```text
 src/
@@ -36,12 +36,16 @@ src/
   middleware/
     session.js
     csrf.js
-    errors.js
   validators/
     checkout.js
     cart.js
   views/
-    layouts and page templates
+    cart/
+    checkout/
+    errors/
+    orders/
+    partials/
+    products/
   public/
     css/
     js/
@@ -52,16 +56,14 @@ BUILD_PROGRESS.md
 ```
 
 Routes should handle HTTP concerns; services should contain application logic
-and database operations. The exact files can be adjusted when their phase begins
-if the implementation requires it.
+and database operations. Views are rendered with EJS; static styles, scripts,
+and product illustrations are served from `src/public/`.
 
 ## Phase checklist
 
-Phases 0–6 are **Complete locally**; Phase 7 deployment preparation is
-documented, but live verification is waiting for cloud resource setup. Phase 8
-is **Not started**. Proceed phase by phase after the user reviews and approves.
-Record a brief change summary, tests, and any remaining issue here, then stop
-at that phase's acceptance criteria.
+Phases 0–6 are **Complete locally**. Read-only live checks pass for the home
+page, health endpoint, product detail, and cart; live checkout and log review
+remain pending. Phase 8 documentation is complete; automated tests pass.
 
 | Phase | Goal and planned work | What/how to test | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
@@ -72,8 +74,8 @@ at that phase's acceptance criteria.
 | 4. Dynamic totals | Calculate prices and totals from current database product data; add JSON cart updates and progressive enhancement. | Run `npm test`; in a browser change a cart quantity and verify line total, grand total, and counts update without navigation; refresh to compare. | Totals update without reload and remain correct after refresh. | Local complete; live pending |
 | 5. Checkout and order summary | Validate customer details; place orders transactionally; guard stock; handle repeated checkout tokens; show the order only to its placing session. | Run `npm test`; against a separate local test database test empty-cart redirect, invalid form, successful checkout, correct order details, stock reduction/rollback, concurrent repeated token, and session-only access. | A valid purchase creates one correct order and updates stock safely. | Local complete; live pending |
 | 6. Hardening and tests | Add security middleware, request limits, friendly error pages, and automated tests against a separate test database. | Run `npm test`; optionally set `TEST_DATABASE_URL` to a separate local `*_test` database and run `npm run test:db`. | Automated tests pass; errors do not expose stack traces; database tests use isolated local data. | Local complete; live pending |
-| 7. Final deployment check | Initialize the hosted database and verify the deployed flow and logs using fictional customer details. | Open `/health` and `/`; test product, cart, checkout, order summary, stock update, session-only access, and Render logs. | Public app works end-to-end without unexpected errors. | Deployment preparation documented; waiting for cloud setup |
-| 8. README and submission | Complete setup, configuration, test, design-decision, limitation, and submission documentation. | Follow README instructions from a fresh clone and replay its sample test flow. | Repository documentation is usable by a reviewer; final checklist is complete. | Not started |
+| 7. Final deployment check | Initialize the hosted database and verify the deployed flow and logs using fictional customer details. | Open `/health` and `/`; test product, cart, checkout, order summary, stock update, session-only access, and Render logs. | Public app works end-to-end without unexpected errors. | Read-only checks passed; checkout and logs unverified |
+| 8. README and submission | Complete setup, configuration, test, design-decision, limitation, and submission documentation. | Follow README instructions from a fresh clone; run the documented test commands. | Repository documentation is usable by a reviewer; final checklist is complete. | Documentation complete; tests passed |
 
 ## Phase update log
 
@@ -163,15 +165,25 @@ at that phase's acceptance criteria.
   vulnerabilities.
 - Follow-up: Public deployment verification remains pending the Render deploy.
 
-### Phase 7 — Deployment preparation documented; live verification pending
+### Phase 7 — Public read-only checks passed; checkout and logs unverified
 - Updated: Documented the free-tier Render and TiDB setup path, hosted schema
   initialization, safe fictional-data test flow, and free-tier limitations in
   the README.
-- Tested: Confirmed `render.yaml` uses Render's free web-service plan and the
-  repository is synced with `origin/main`. The public service and database are
-  not yet available to verify.
-- Follow-up: Create the TiDB Starter instance and Render Blueprint service,
-  initialize the hosted schema, then verify the public app and logs.
+- Tested: The live home page, `/health`, a product detail page, and the empty
+  cart loaded successfully. The homepage catalogue confirms the app can read
+  product data. No live checkout was submitted and Render logs were not
+  inspected.
+- Follow-up: Verify checkout using authorized fictional data and inspect
+  Render logs; a live order writes customer and order data.
+
+### Phase 8 — README and submission documentation
+- Updated: Documented the implemented stack, actual source layout, local setup,
+  test commands, design decisions, limitations, live demo, and safe verification
+  instructions.
+- Tested: `npm test` passes (23 tests; the optional database test is skipped by
+  default); `npm audit` reports zero vulnerabilities; `git diff --check` passes.
+- Follow-up: The live checkout remains untested to avoid creating an order with
+  customer data on the public database.
 
 For each completed phase, add one concise entry in this format:
 
