@@ -27,7 +27,7 @@ function getConnectionOptions() {
   const isLoopbackHost = ['localhost', '127.0.0.1', '::1'].includes(
     url.hostname.toLowerCase()
   );
-  const useSsl = dbSsl.toLowerCase() === 'true';
+  const useSsl = dbSsl.toLowerCase() === 'true' || !isLoopbackHost;
 
   return {
     host: url.hostname,
