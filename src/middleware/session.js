@@ -1,6 +1,6 @@
 const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
-const { getConnectionOptions } = require('../db/pool');
+const { getPool } = require('../db/pool');
 
 function createSessionMiddleware({ secret, store } = {}) {
   const sessionSecret = secret || process.env.SESSION_SECRET;
@@ -10,10 +10,7 @@ function createSessionMiddleware({ secret, store } = {}) {
 
   const sessionStore =
     store ||
-    new MySQLStore({
-      ...getConnectionOptions(),
-      createDatabaseTable: true,
-    });
+    new MySQLStore({ createDatabaseTable: true }, getPool());
 
   const middleware = session({
     name: 'shopease.sid',
