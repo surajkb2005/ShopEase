@@ -1,0 +1,22 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/header', { cartCount }) %>
+    <main class="container page-content">
+      <a class="back-link" href="/">← All products</a>
+      <article class="product-detail">
+        <div class="detail-image-wrap">
+          <img class="detail-image" src="<%= product.image_url %>" alt="">
+        </div>
+        <div class="detail-content">
+          <p class="stock-status <%= product.stock > 0 ? 'in-stock' : 'out-of-stock' %>">
+            <%= product.stock > 0 ? 'In stock' : 'Out of stock' %>
+          </p>
+          <h1><%= product.name %></h1>
+          <p class="detail-price"><%= formatPrice(product.price_cents) %></p>
+          <p class="detail-description"><%= product.description %></p>
+          <p class="stock-count"><%= product.stock > 0 ? `${product.stock} available` : 'Currently unavailable' %></p>
+          <button class="button" type="button" disabled>Add to cart</button>
+          <p class="coming-soon">Cart actions are coming in the next phase.</p>
+        </div>
+      </article>
+    </main>
+<%- include('../partials/footer') %>

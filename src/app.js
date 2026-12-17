@@ -1,17 +1,45 @@
 const express = require('express');
+const path = require('node:path');
+const createProductRouter = require('./routes/products');
+const productService = require('./services/productService');
 
-const app = express();
+function createApp({ products = productService } = {}) {
+  const app = express();
 
-app.set('trust proxy', 1);
+  app.set('trust proxy', 1);
+  app.set('view engine', 'ejs');
+  app.set('views', path.join(__dirname, 'views'));
+  app.locals.formatPrice = (priceCents) =>
+    new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+    }).format(priceCents / 100);
 
-app.get('/', (req, res) => {
-  res.type('html').send(
-    '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ShopEase</title></head><body><main><h1>ShopEase</h1><p>Hello from ShopEase.</p></main></body></html>'
-  );
-});
+  app.use(express.static(path.join(__dirname, 'public')));
 
-app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'ok' });
-});
+  app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
+  });
 
-module.exports = app;
+  app.use(createProductRouter(products));
+
+  app.use((req, res) => {
+    res.status(404).render('errors/404', {
+      title: 'Page not found',
+      cartCount: 0,
+    });
+  });
+
+  app.use((error, req, res, next) => {
+    console.error(error);
+    if (res.headersSent) return next(error);
+    return res.status(500).render('errors/500', {
+      title: 'Something went wrong',
+      cartCount: 0,
+    });
+  });
+
+  return app;
+}
+
+module.exports = createApp;

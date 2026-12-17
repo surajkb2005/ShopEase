@@ -11,3 +11,7 @@ services:
         value: production
       - key: SESSION_SECRET
         generateValue: true
+      - key: DB_SSL
+        value: "true"
+      - key: DATABASE_URL
+        sync: false

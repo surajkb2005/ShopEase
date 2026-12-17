@@ -57,15 +57,16 @@ if the implementation requires it.
 ## Phase checklist
 
 Phase 0 is **Complete**; Phase 1 deployment configuration is prepared and its
-public deployment is pending; Phases 2–8 are **Not started**. Proceed phase by
-phase after the user reviews and approves. Record a brief change summary, tests,
-and any remaining issue here, then stop at that phase's acceptance criteria.
+public deployment is pending; Phase 2 works locally and its live verification
+is pending; Phases 3–8 are **Not started**. Proceed phase by phase after the
+user reviews and approves. Record a brief change summary, tests, and any
+remaining issue here, then stop at that phase's acceptance criteria.
 
 | Phase | Goal and planned work | What/how to test | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
 | 0. Setup | Initialize the project, npm scripts, environment example, ignore rules, dependency set, and minimal Express app. | Run `npm run dev`; request `/` and `/health`; run `npm audit`. | Home page and health endpoint respond successfully; required scripts and config template exist. | Complete |
 | 1. Deploy skeleton | Configure the app for Render's proxy and add a Blueprint for a free Node web service with health check and generated session secret. Deploy the Blueprint from the connected GitHub repository. | After deployment, open the public URL; confirm `/` shows the ShopEase page and `/health` returns HTTP 200 with `{"status":"ok"}`. | Public skeleton URL works over HTTPS. | Deployment pending |
-| 2. Products | Create/seed the schema and catalogue; implement product list and details, stock status, and friendly not-found behavior. | Load the home page and product details; try an unknown and non-numeric product ID; verify seed can be run repeatedly. | Products are browsable locally and on the deployed app. | Not started |
+| 2. Products | Create/seed the schema and catalogue; implement product list and details, stock status, and friendly not-found behavior. | Run `npm test`; run `npm run db:setup` twice, then browse `/` and `/products/:id`; try unknown and non-numeric IDs. | Seed is repeatable and products are browsable locally and on the deployed app. | Local complete; live pending |
 | 3. Cart | Add persistent MySQL-backed sessions, CSRF protection, and add/set-quantity/remove cart actions with validation. | Add a product, add it again, update quantity, remove it, submit invalid quantities, refresh, and restart the server to check persistence. | Cart actions work and the cart survives refresh and server restart. | Not started |
 | 4. Dynamic totals | Calculate prices and totals from current database product data; add JSON cart updates and progressive enhancement. | Change a quantity; compare the on-page total and item count with the total after a full refresh. | Totals update without reload and remain correct after refresh. | Not started |
 | 5. Checkout and order summary | Validate customer details; place orders transactionally; guard stock; handle repeated checkout tokens; show the order only to its placing session. | Test empty-cart redirect, invalid form, successful checkout, correct order details, stock reduction, insufficient stock, and repeated token/double-submit behavior. | A valid purchase creates one correct order and updates stock safely. | Not started |
@@ -98,6 +99,21 @@ and any remaining issue here, then stop at that phase's acceptance criteria.
   committed/pushed and the Blueprint is deployed from the Render account. Then
   verify the public home page and `/health`. Local runtime is Node 22.20.0, not
   the configured Node 24.24.0.
+
+### Phase 2 — Local product flow complete; live verification pending
+- Updated: Added the products schema, repeatable 8-product seed, MySQL pool,
+  product queries, EJS catalogue/detail/404 pages, responsive styling, and
+  local product illustrations. Added basic product route tests and local/Render
+  database setup notes. Local loopback MySQL can retrieve its authentication
+  key when TLS is disabled; this option is not enabled for remote hosts.
+- Tested: `npm test` passes (5 tests); all JavaScript files pass `node --check`;
+  `npm audit` reports zero vulnerabilities. `npm run db:setup` succeeded twice
+  and reported 8 products each time. Local HTTP checks passed for the product
+  list, product detail, static image, health endpoint, unknown product 404, and
+  non-numeric ID 404. `.env` remains ignored by Git.
+- Follow-up: Local verification is complete. The public Render deployment
+  still needs the Phase 1 changes pushed and the service configured with the
+  hosted database before product pages can be verified live.
 
 For each completed phase, add one concise entry in this format:
 

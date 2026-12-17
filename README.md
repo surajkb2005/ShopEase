@@ -6,8 +6,9 @@ outside the current scope.
 
 ## Project status
 
-**Phase 0 complete.** The local Express skeleton is ready. Product, cart,
-checkout, database schema, and deployment phases have not started.
+**Phase 2 local implementation is complete.** The product catalogue and detail
+pages work with local MySQL. Live deployment verification is pending. Cart and
+checkout phases have not started.
 
 The phase-by-phase scope, progress, and testing instructions are maintained in
 [BUILD_PROGRESS.md](./BUILD_PROGRESS.md).
@@ -21,39 +22,43 @@ The phase-by-phase scope, progress, and testing instructions are maintained in
 - `node:test` and Supertest
 - Render hosting and TiDB Cloud database, subject to user confirmation
 
-## Setup and tests
+## Local setup
 
-Use Node.js 24 or newer (`.nvmrc` specifies 24).
+Use Node.js 24 or newer (`.nvmrc` specifies 24.24.0). Product prices are
+stored as integer cents and displayed in USD.
 
 ```powershell
 npm install
 Copy-Item .env.example .env
+mysql -u root -p -e "CREATE DATABASE shop;"
+npm run db:setup
 npm run dev
 ```
 
-The current skeleton does not connect to a database yet; database settings in
-`.env.example` will be used in later phases.
+Set `DATABASE_URL` in `.env` to a MySQL account that can access the `shop`
+database. Keep credentials out of Git. For local MySQL, set `DB_SSL=false`; set
+it to `true` for the hosted TiDB connection.
 
-In another PowerShell window, check the two Phase 0 endpoints:
+Check the product catalogue in a browser at `http://localhost:3000`. Test the
+health endpoint and run the route tests with:
 
 ```powershell
-Invoke-WebRequest http://localhost:3000
 Invoke-RestMethod http://localhost:3000/health
+npm test
 ```
 
-The home page should return HTTP 200 and show “Hello from ShopEase”. The health
-endpoint should return `{"status":"ok"}` with HTTP 200. Run `npm audit` to check
-the installed dependencies. Automated feature tests will be added in later
-phases.
+Seed setup is safe to repeat: it creates the schema if missing and leaves
+existing products unchanged.
 
 ## Deploy the skeleton to Render
 
-After the Phase 1 changes are pushed to GitHub:
+After the deployment changes are pushed to GitHub:
 
 1. In Render, choose **New → Blueprint** and connect the ShopEase repository.
-2. Deploy the `render.yaml` Blueprint. It creates a free Node web service and
-   generates `SESSION_SECRET` automatically.
-3. Open the service URL. Confirm `/` shows the ShopEase page and `/health`
+2. Deploy the `render.yaml` Blueprint. It creates a free Node web service,
+   generates `SESSION_SECRET`, and asks for `DATABASE_URL`.
+3. Use your TiDB connection URL and keep `DB_SSL=true`.
+4. Open the service URL. Confirm `/` shows the ShopEase products and `/health`
    returns `{"status":"ok"}`.
 
 The public deployment is complete only after both URLs respond successfully.
