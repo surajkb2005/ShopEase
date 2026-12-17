@@ -52,8 +52,8 @@
           <aside class="cart-summary">
             <h2>Order summary</h2>
             <p><span>Items (<span data-cart-item-count><%= itemCount %></span>)</span><strong data-cart-total><%= formatPrice(totalCents) %></strong></p>
-            <p class="summary-note">Shipping and checkout are coming soon.</p>
-            <button class="button checkout-button" type="button" disabled>Continue to checkout</button>
+            <p class="summary-note">Payment is not collected in this MVP.</p>
+            <a class="button checkout-button" href="/checkout">Continue to checkout</a>
           </aside>
         </section>
       <% } %>

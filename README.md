@@ -6,9 +6,9 @@ outside the current scope.
 
 ## Project status
 
-**Phase 3 is complete locally.** Products and the session-backed cart are
-available with local MySQL. Live deployment verification is pending. Checkout
-has not started.
+**Phase 5 is complete locally.** Products, session-backed cart, checkout, and
+order summaries are available with local MySQL. Live deployment verification
+is pending.
 
 The phase-by-phase scope, progress, and testing instructions are maintained in
 [BUILD_PROGRESS.md](./BUILD_PROGRESS.md).
@@ -58,6 +58,11 @@ On the cart page, change the quantity and move focus away from the field. The
 line total, cart total, and item counts update without a page reload. The
 Update button remains available as a regular form fallback.
 
+Checkout validates delivery details, checks stock inside a database
+transaction, and stores an order summary in the placing session. Replaying a
+checkout submission uses its unique token to avoid creating a second order.
+Payment details are not collected.
+
 ## Deploy the skeleton to Render
 
 After the deployment changes are pushed to GitHub:
@@ -73,14 +78,18 @@ The public deployment is complete only after both URLs respond successfully.
 
 ## Planned test flow
 
-Once implemented, the main manual flow will be:
+The main manual flow is:
 
 1. Browse products and open a product detail page.
 2. Add items to the cart; change a quantity and remove an item.
 3. Confirm totals and cart contents.
-4. Submit invalid checkout details and confirm validation messages.
+4. Go to checkout, submit invalid details, and confirm errors while entered
+   values remain in the form.
 5. Place an order with valid test details.
-6. Confirm the order summary, stock change, and empty cart.
+6. Confirm the summary, total, delivery details, reduced stock, and empty cart.
+7. Replay the same checkout submission and confirm it does not create another
+   order. Open the order URL in another session and confirm access is denied.
 
-Automated tests must use a separate test database, never live data.
+Automated and transaction tests must use a separate test database, never live
+data.
 

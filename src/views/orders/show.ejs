@@ -1,0 +1,39 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/header', { cartCount }) %>
+    <main class="container page-content">
+      <section class="order-confirmation">
+        <p class="eyebrow">ORDER PLACED</p>
+        <h1>Thank you, <%= order.customer_name %>.</h1>
+        <p class="confirmation-copy">Your order is confirmed. No payment was collected.</p>
+        <div class="order-meta">
+          <p><span>Order ID</span><strong><%= order.id %></strong></p>
+          <p><span>Placed</span><strong><%= formatDate(order.created_at) %></strong></p>
+        </div>
+
+        <section class="order-section" aria-labelledby="order-items-heading">
+          <h2 id="order-items-heading">Items</h2>
+          <div class="order-items">
+            <% items.forEach((item) => { %>
+              <p>
+                <span><%= item.product_name %> × <%= item.quantity %></span>
+                <span><%= formatPrice(item.unit_price_cents * item.quantity) %></span>
+              </p>
+            <% }) %>
+            <p class="order-total"><strong>Total</strong><strong><%= formatPrice(order.total_cents) %></strong></p>
+          </div>
+        </section>
+
+        <section class="order-section" aria-labelledby="delivery-heading">
+          <h2 id="delivery-heading">Delivery details</h2>
+          <address>
+            <strong><%= order.customer_name %></strong><br>
+            <%= order.address %><br>
+            <%= order.city %>, <%= order.postal_code %><br>
+            <%= order.email %><br>
+            <%= order.phone %>
+          </address>
+        </section>
+        <a class="button button-link" href="/">Continue shopping</a>
+      </section>
+    </main>
+<%- include('../partials/footer') %>

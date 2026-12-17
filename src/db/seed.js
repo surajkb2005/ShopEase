@@ -73,7 +73,9 @@ async function seed() {
   const pool = getPool();
   const schema = await fs.readFile(path.join(__dirname, 'schema.sql'), 'utf8');
 
-  await pool.query(schema);
+  for (const statement of schema.split(';').map((part) => part.trim()).filter(Boolean)) {
+    await pool.query(statement);
+  }
   for (const product of products) {
     await pool.execute(
       `INSERT INTO products (name, description, price_cents, stock, image_url)

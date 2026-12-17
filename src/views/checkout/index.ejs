@@ -1,0 +1,67 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/header', { cartCount }) %>
+    <main class="container page-content">
+      <a class="back-link" href="/cart">← Back to cart</a>
+      <section class="page-intro checkout-intro">
+        <p class="eyebrow">ALMOST THERE</p>
+        <h1>Delivery details</h1>
+        <p>This MVP does not collect payment details.</p>
+      </section>
+
+      <% if (error) { %>
+        <p class="form-error" role="alert"><%= error %></p>
+      <% } %>
+
+      <div class="checkout-layout">
+        <form class="checkout-form" method="post" action="/checkout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="checkoutToken" value="<%= checkoutToken %>">
+          <div class="form-field">
+            <label for="name">Full name</label>
+            <input id="name" name="name" autocomplete="name" maxlength="100" value="<%= customer.name || '' %>" aria-invalid="<%= errors.name ? 'true' : 'false' %>" required>
+            <% if (errors.name) { %><p class="field-error"><%= errors.name %></p><% } %>
+          </div>
+          <div class="form-field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="254" value="<%= customer.email || '' %>" aria-invalid="<%= errors.email ? 'true' : 'false' %>" required>
+            <% if (errors.email) { %><p class="field-error"><%= errors.email %></p><% } %>
+          </div>
+          <div class="form-field">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" value="<%= customer.phone || '' %>" aria-invalid="<%= errors.phone ? 'true' : 'false' %>" required>
+            <% if (errors.phone) { %><p class="field-error"><%= errors.phone %></p><% } %>
+          </div>
+          <div class="form-field">
+            <label for="address">Delivery address</label>
+            <input id="address" name="address" autocomplete="street-address" maxlength="300" value="<%= customer.address || '' %>" aria-invalid="<%= errors.address ? 'true' : 'false' %>" required>
+            <% if (errors.address) { %><p class="field-error"><%= errors.address %></p><% } %>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="city">City</label>
+              <input id="city" name="city" autocomplete="address-level2" maxlength="100" value="<%= customer.city || '' %>" aria-invalid="<%= errors.city ? 'true' : 'false' %>" required>
+              <% if (errors.city) { %><p class="field-error"><%= errors.city %></p><% } %>
+            </div>
+            <div class="form-field">
+              <label for="postalCode">Postal code</label>
+              <input id="postalCode" name="postalCode" autocomplete="postal-code" maxlength="20" value="<%= customer.postalCode || '' %>" aria-invalid="<%= errors.postalCode ? 'true' : 'false' %>" required>
+              <% if (errors.postalCode) { %><p class="field-error"><%= errors.postalCode %></p><% } %>
+            </div>
+          </div>
+          <button class="button place-order-button" type="submit">Place order</button>
+        </form>
+
+        <aside class="cart-summary checkout-summary">
+          <h2>Order preview</h2>
+          <% items.forEach((item) => { %>
+            <p class="checkout-preview-item">
+              <span><%= item.name %> × <%= item.quantity %></span>
+              <strong><%= formatPrice(item.lineTotalCents) %></strong>
+            </p>
+          <% }) %>
+          <p class="checkout-total"><span>Total</span><strong><%= formatPrice(totalCents) %></strong></p>
+          <p class="summary-note">Payment is not collected in this MVP.</p>
+        </aside>
+      </div>
+    </main>
+<%- include('../partials/footer') %>

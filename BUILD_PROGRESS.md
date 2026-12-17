@@ -60,9 +60,10 @@ Phase 0 is **Complete**; Phase 1 deployment configuration is prepared and its
 public deployment is pending; Phase 2 works locally and its live verification
 is pending; Phase 3 cart is complete locally and live verification is pending;
 Phase 4 dynamic totals is complete locally and live verification is pending;
-Phases 5–8 are **Not started**. Proceed phase by phase after the user reviews
-and approves. Record a brief change summary, tests, and any remaining issue
-here, then stop at that phase's acceptance criteria.
+Phase 5 checkout and orders is complete locally and live verification is
+pending; Phases 6–8 are **Not started**. Proceed phase by phase after the user
+reviews and approves. Record a brief change summary, tests, and any remaining
+issue here, then stop at that phase's acceptance criteria.
 
 | Phase | Goal and planned work | What/how to test | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
@@ -71,7 +72,7 @@ here, then stop at that phase's acceptance criteria.
 | 2. Products | Create/seed the schema and catalogue; implement product list and details, stock status, and friendly not-found behavior. | Run `npm test`; run `npm run db:setup` twice, then browse `/` and `/products/:id`; try unknown and non-numeric IDs. | Seed is repeatable and products are browsable locally and on the deployed app. | Local complete; live pending |
 | 3. Cart | Add persistent MySQL-backed sessions, CSRF protection, and add/set-quantity/remove cart actions with validation. | `npm test`; add a product, add it again, update quantity, remove it, submit invalid quantities, refresh, and restart the server to check persistence. | Cart actions work and the cart survives refresh and server restart. | Local complete; live pending |
 | 4. Dynamic totals | Calculate prices and totals from current database product data; add JSON cart updates and progressive enhancement. | Run `npm test`; in a browser change a cart quantity and verify line total, grand total, and counts update without navigation; refresh to compare. | Totals update without reload and remain correct after refresh. | Local complete; live pending |
-| 5. Checkout and order summary | Validate customer details; place orders transactionally; guard stock; handle repeated checkout tokens; show the order only to its placing session. | Test empty-cart redirect, invalid form, successful checkout, correct order details, stock reduction, insufficient stock, and repeated token/double-submit behavior. | A valid purchase creates one correct order and updates stock safely. | Not started |
+| 5. Checkout and order summary | Validate customer details; place orders transactionally; guard stock; handle repeated checkout tokens; show the order only to its placing session. | Run `npm test`; against a separate local test database test empty-cart redirect, invalid form, successful checkout, correct order details, stock reduction/rollback, concurrent repeated token, and session-only access. | A valid purchase creates one correct order and updates stock safely. | Local complete; live pending |
 | 6. Hardening and tests | Add/verify security middleware, request limits, error pages, responsive/accessibility basics, and automated tests against a separate test database. | Run `npm test`; cover cart validation, totals, checkout validation, successful order, stock failure, and repeated token. Never use live data for tests. | Automated tests pass; errors do not expose stack traces. | Not started |
 | 7. Final deployment check | Seed production data and verify the full deployed flow and logs. | In a private browser window and on a phone, complete a purchase flow; review deployment logs for errors. | A new visitor can complete the flow on the live URL. | Not started |
 | 8. README and submission | Complete setup, configuration, test, design-decision, limitation, and submission documentation. | Follow README instructions from a fresh clone and replay its sample test flow. | Repository documentation is usable by a reviewer; final checklist is complete. | Not started |
@@ -139,6 +140,19 @@ here, then stop at that phase's acceptance criteria.
   2 to 3: totals/counts updated with no main-frame navigation, then the cart
   item was removed successfully.
 - Follow-up: Live deployment verification is pending the Render deployment.
+
+### Phase 5 — Local checkout and order summary complete; live verification pending
+- Updated: Added order and order-item schema, customer validation, checkout
+  preview/form, transactional order service with stock locking and rollback,
+  checkout-token idempotency, and an order summary restricted to its placing
+  session. The seed script now executes each schema statement independently.
+- Tested: `npm test` passes (18 tests); `npm audit` reports zero
+  vulnerabilities. On isolated `shop_test`, seed succeeded; transactional
+  order creation stored snapshots and decremented stock once; concurrent
+  submissions with one token created one order; insufficient stock rolled the
+  transaction back. HTTP tests verified form submission, summary privacy,
+  repeated submission, stock, and empty cart.
+- Follow-up: Live deployment verification remains pending the Render deploy.
 
 For each completed phase, add one concise entry in this format:
 

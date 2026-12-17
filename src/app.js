@@ -5,12 +5,16 @@ const csrf = require('./middleware/csrf');
 const cartLocals = require('./middleware/cartLocals');
 const createProductRouter = require('./routes/products');
 const createCartRouter = require('./routes/cart');
+const createCheckoutRouter = require('./routes/checkout');
+const createOrdersRouter = require('./routes/orders');
 const productService = require('./services/productService');
 const cartService = require('./services/cartService');
+const orderService = require('./services/orderService');
 
 function createApp({
   products = productService,
   cart = cartService,
+  orders = orderService,
   sessionStore,
   sessionSecret,
 } = {}) {
@@ -24,6 +28,11 @@ function createApp({
       style: 'currency',
       currency: 'USD',
     }).format(priceCents / 100);
+  app.locals.formatDate = (date) =>
+    new Intl.DateTimeFormat('en-US', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(date));
 
   app.use(express.static(path.join(__dirname, 'public')));
   app.use(express.urlencoded({ extended: false }));
@@ -42,6 +51,8 @@ function createApp({
 
   app.use(createProductRouter(products));
   app.use(createCartRouter(cart));
+  app.use(createCheckoutRouter({ cart, orders }));
+  app.use(createOrdersRouter(orders));
 
   app.use((req, res) => {
     res.status(404).render('errors/404', {
