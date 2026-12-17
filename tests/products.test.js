@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const request = require('supertest');
+const session = require('express-session');
 const createApp = require('../src/app');
 
 const product = {
@@ -23,7 +24,11 @@ function createTestApp(overrides = {}) {
     ...overrides,
   };
 
-  return createApp({ products: service });
+  return createApp({
+    products: service,
+    sessionStore: new session.MemoryStore(),
+    sessionSecret: 'test-session-secret-with-sufficient-length',
+  });
 }
 
 test('home page renders products, prices, and local images', async () => {

@@ -6,9 +6,9 @@ outside the current scope.
 
 ## Project status
 
-**Phase 2 local implementation is complete.** The product catalogue and detail
-pages work with local MySQL. Live deployment verification is pending. Cart and
-checkout phases have not started.
+**Phase 3 is complete locally.** Products and the session-backed cart are
+available with local MySQL. Live deployment verification is pending. Checkout
+has not started.
 
 The phase-by-phase scope, progress, and testing instructions are maintained in
 [BUILD_PROGRESS.md](./BUILD_PROGRESS.md).
@@ -36,11 +36,14 @@ npm run dev
 ```
 
 Set `DATABASE_URL` in `.env` to a MySQL account that can access the `shop`
-database. Keep credentials out of Git. For local MySQL, set `DB_SSL=false`; set
-it to `true` for the hosted TiDB connection.
+database, and replace the `SESSION_SECRET` placeholder with a random private
+value. Keep credentials out of Git. For local MySQL, set `DB_SSL=false`; set it
+to `true` for the hosted TiDB connection.
 
-Check the product catalogue in a browser at `http://localhost:3000`. Test the
-health endpoint and run the route tests with:
+Check the product catalogue and cart in a browser at `http://localhost:3000`.
+Sessions are stored in the MySQL `sessions` table and the server waits for that
+table to be ready before listening. Test the health endpoint and run the route
+tests with:
 
 ```powershell
 Invoke-RestMethod http://localhost:3000/health
@@ -48,7 +51,8 @@ npm test
 ```
 
 Seed setup is safe to repeat: it creates the schema if missing and leaves
-existing products unchanged.
+existing products unchanged. Cart tests use an in-memory test session store;
+the local app uses the configured MySQL session store.
 
 ## Deploy the skeleton to Render
 

@@ -1,0 +1,60 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/header', { cartCount }) %>
+    <main class="container page-content">
+      <section class="page-intro">
+        <p class="eyebrow">YOUR SELECTION</p>
+        <h1>Your cart</h1>
+        <p>Review your items before checkout.</p>
+      </section>
+
+      <% if (error) { %>
+        <p class="form-error" role="alert"><%= error %></p>
+      <% } %>
+
+      <% if (items.length === 0) { %>
+        <section class="empty-state">
+          <h2>Your cart is empty.</h2>
+          <p>Find something you like and add it here.</p>
+          <a class="button button-link" href="/">Browse products</a>
+        </section>
+      <% } else { %>
+        <section class="cart-layout" aria-label="Shopping cart">
+          <div class="cart-items">
+            <% items.forEach((item) => { %>
+              <article class="cart-item">
+                <a class="cart-item-image" href="/products/<%= item.id %>">
+                  <img src="<%= item.image_url %>" alt="">
+                </a>
+                <div class="cart-item-info">
+                  <h2><a href="/products/<%= item.id %>"><%= item.name %></a></h2>
+                  <p class="stock-status <%= item.stock > 0 ? 'in-stock' : 'out-of-stock' %>">
+                    <%= item.stock > 0 ? `${item.stock} in stock` : 'Out of stock' %>
+                  </p>
+                  <p class="cart-unit-price"><%= formatPrice(item.price_cents) %> each</p>
+                </div>
+                <form class="cart-update" method="post" action="/cart/items/<%= item.id %>">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <label for="quantity-<%= item.id %>">Qty</label>
+                  <input id="quantity-<%= item.id %>" name="quantity" type="number" min="1" max="10" value="<%= item.quantity %>" required>
+                  <button class="small-button" type="submit">Update</button>
+                </form>
+                <div class="cart-line-total">
+                  <strong><%= formatPrice(item.lineTotalCents) %></strong>
+                  <form method="post" action="/cart/items/<%= item.id %>/delete">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="remove-button" type="submit">Remove</button>
+                  </form>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+          <aside class="cart-summary">
+            <h2>Order summary</h2>
+            <p><span>Items (<%= itemCount %>)</span><strong><%= formatPrice(totalCents) %></strong></p>
+            <p class="summary-note">Shipping and checkout are coming soon.</p>
+            <button class="button checkout-button" type="button" disabled>Continue to checkout</button>
+          </aside>
+        </section>
+      <% } %>
+    </main>
+<%- include('../partials/footer') %>

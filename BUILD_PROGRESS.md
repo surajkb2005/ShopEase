@@ -58,16 +58,17 @@ if the implementation requires it.
 
 Phase 0 is **Complete**; Phase 1 deployment configuration is prepared and its
 public deployment is pending; Phase 2 works locally and its live verification
-is pending; Phases 3–8 are **Not started**. Proceed phase by phase after the
-user reviews and approves. Record a brief change summary, tests, and any
-remaining issue here, then stop at that phase's acceptance criteria.
+is pending; Phase 3 cart is complete locally and live verification is pending;
+Phases 4–8 are **Not started**. Proceed phase by phase after the user reviews
+and approves. Record a brief change summary, tests, and any remaining issue
+here, then stop at that phase's acceptance criteria.
 
 | Phase | Goal and planned work | What/how to test | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
 | 0. Setup | Initialize the project, npm scripts, environment example, ignore rules, dependency set, and minimal Express app. | Run `npm run dev`; request `/` and `/health`; run `npm audit`. | Home page and health endpoint respond successfully; required scripts and config template exist. | Complete |
 | 1. Deploy skeleton | Configure the app for Render's proxy and add a Blueprint for a free Node web service with health check and generated session secret. Deploy the Blueprint from the connected GitHub repository. | After deployment, open the public URL; confirm `/` shows the ShopEase page and `/health` returns HTTP 200 with `{"status":"ok"}`. | Public skeleton URL works over HTTPS. | Deployment pending |
 | 2. Products | Create/seed the schema and catalogue; implement product list and details, stock status, and friendly not-found behavior. | Run `npm test`; run `npm run db:setup` twice, then browse `/` and `/products/:id`; try unknown and non-numeric IDs. | Seed is repeatable and products are browsable locally and on the deployed app. | Local complete; live pending |
-| 3. Cart | Add persistent MySQL-backed sessions, CSRF protection, and add/set-quantity/remove cart actions with validation. | Add a product, add it again, update quantity, remove it, submit invalid quantities, refresh, and restart the server to check persistence. | Cart actions work and the cart survives refresh and server restart. | Not started |
+| 3. Cart | Add persistent MySQL-backed sessions, CSRF protection, and add/set-quantity/remove cart actions with validation. | `npm test`; add a product, add it again, update quantity, remove it, submit invalid quantities, refresh, and restart the server to check persistence. | Cart actions work and the cart survives refresh and server restart. | Local complete; live pending |
 | 4. Dynamic totals | Calculate prices and totals from current database product data; add JSON cart updates and progressive enhancement. | Change a quantity; compare the on-page total and item count with the total after a full refresh. | Totals update without reload and remain correct after refresh. | Not started |
 | 5. Checkout and order summary | Validate customer details; place orders transactionally; guard stock; handle repeated checkout tokens; show the order only to its placing session. | Test empty-cart redirect, invalid form, successful checkout, correct order details, stock reduction, insufficient stock, and repeated token/double-submit behavior. | A valid purchase creates one correct order and updates stock safely. | Not started |
 | 6. Hardening and tests | Add/verify security middleware, request limits, error pages, responsive/accessibility basics, and automated tests against a separate test database. | Run `npm test`; cover cart validation, totals, checkout validation, successful order, stock failure, and repeated token. Never use live data for tests. | Automated tests pass; errors do not expose stack traces. | Not started |
@@ -114,6 +115,18 @@ remaining issue here, then stop at that phase's acceptance criteria.
 - Follow-up: Local verification is complete. The public Render deployment
   still needs the Phase 1 changes pushed and the service configured with the
   hosted database before product pages can be verified live.
+
+### Phase 3 — Local cart complete; live verification pending
+- Updated: Added MySQL-backed Express sessions with secure cookie settings,
+  CSRF tokens, cart quantity/count handling, stock-aware add/update/remove
+  actions, and the cart page. Product detail now has a working add-to-cart
+  form. The app waits for the MySQL session table to initialize before
+  listening.
+- Tested: `npm test` passes (10 tests); `npm audit` reports zero
+  vulnerabilities. Local MySQL session integration verified add/update/remove,
+  CSRF enforcement, and cart persistence across an application restart.
+- Follow-up: Live deployment still requires the pending Render changes to be
+  pushed and the service configured with its hosted database.
 
 For each completed phase, add one concise entry in this format:
 

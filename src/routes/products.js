@@ -9,7 +9,6 @@ function createProductRouter(service = productService) {
     res.render('products/index', {
       title: 'ShopEase | Products',
       products,
-      cartCount: 0,
     });
   });
 
@@ -17,7 +16,6 @@ function createProductRouter(service = productService) {
     if (!/^[1-9]\d*$/.test(req.params.id)) {
       return res.status(404).render('errors/404', {
         title: 'Product not found',
-        cartCount: 0,
       });
     }
 
@@ -25,7 +23,6 @@ function createProductRouter(service = productService) {
     if (!Number.isSafeInteger(id)) {
       return res.status(404).render('errors/404', {
         title: 'Product not found',
-        cartCount: 0,
       });
     }
 
@@ -33,14 +30,12 @@ function createProductRouter(service = productService) {
     if (!product) {
       return res.status(404).render('errors/404', {
         title: 'Product not found',
-        cartCount: 0,
       });
     }
 
     return res.render('products/show', {
       title: `ShopEase | ${product.name}`,
       product,
-      cartCount: 0,
     });
   });
 

@@ -2,12 +2,10 @@ const mysql = require('mysql2/promise');
 
 let pool;
 
-function getPool() {
-  if (pool) return pool;
-
+function getConnectionOptions() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
-    throw new Error('DATABASE_URL is required to access the product database');
+    throw new Error('DATABASE_URL is required to access the database');
   }
 
   let url;
@@ -31,7 +29,7 @@ function getPool() {
   );
   const useSsl = dbSsl.toLowerCase() === 'true';
 
-  pool = mysql.createPool({
+  return {
     host: url.hostname,
     port: Number(url.port || 3306),
     user: decodeURIComponent(url.username),
@@ -42,7 +40,12 @@ function getPool() {
     connectionLimit: 5,
     waitForConnections: true,
     connectTimeout: 10000,
-  });
+  };
+}
+
+function getPool() {
+  if (pool) return pool;
+  pool = mysql.createPool(getConnectionOptions());
 
   return pool;
 }
@@ -54,4 +57,4 @@ async function closePool() {
   await currentPool.end();
 }
 
-module.exports = { getPool, closePool };
+module.exports = { getConnectionOptions, getPool, closePool };
