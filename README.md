@@ -79,18 +79,39 @@ The app also enables Helmet security headers, limits URL-encoded POST bodies to
 10 KB, rate-limits POST requests, and uses friendly error pages without sending
 stack traces to visitors.
 
-## Deploy the skeleton to Render
+## Free test deployment
 
-After the deployment changes are pushed to GitHub:
+The Render Blueprint uses a free web service and TiDB Cloud Starter has a free
+monthly allowance. This can stay at $0 only while usage remains within both
+providers' current limits. Render free services sleep after 15 minutes without
+traffic and may take about a minute to wake; they are intended for testing and
+hobby projects, not production. See the [Render free plan
+limits](https://render.com/docs/free) and [TiDB Cloud
+pricing](https://www.pingcap.com/pricing/) before creating resources. TiDB
+charges for usage beyond its free allowance, so review its usage and spend
+controls.
 
-1. In Render, choose **New → Blueprint** and connect the ShopEase repository.
-2. Deploy the `render.yaml` Blueprint. It creates a free Node web service,
-   generates `SESSION_SECRET`, and asks for `DATABASE_URL`.
-3. Use your TiDB connection URL and keep `DB_SSL=true`.
-4. Open the service URL. Confirm `/` shows the ShopEase products and `/health`
-   returns `{"status":"ok"}`.
+1. In TiDB Cloud, create a **Starter** MySQL-compatible instance and a database
+   for ShopEase. Create database credentials and configure network access for
+   your setup machine and the Render service.
+2. In Render, choose **New → Blueprint**, connect the ShopEase repository, and
+   deploy `render.yaml`. It creates a free Node web service, generates
+   `SESSION_SECRET`, and asks for `DATABASE_URL`.
+3. Add the TiDB connection URL as Render's `DATABASE_URL` secret and keep
+   `DB_SSL=true`. Do not put credentials in Git or chat.
+4. Initialize the new database from a trusted local machine: set `DATABASE_URL`
+   to the TiDB URL and `DB_SSL=true` in the local environment, then run
+   `npm run db:setup`. This creates the tables and inserts the sample products;
+   the app does not seed a new database automatically.
+5. Open the Render URL. Confirm `/health` returns `{"status":"ok"}` and the
+   product catalogue loads. Test cart and checkout using fictional customer
+   details, then confirm the order summary, stock update, and session-only
+   access. Check Render logs for errors.
 
-The public deployment is complete only after both URLs respond successfully.
+The deployment is verified only after the public flow and logs are checked.
+Use disposable test data; the checkout stores customer details in the hosted
+database, and the sample app has no payment processing or production-grade
+operations.
 
 ## Planned test flow
 

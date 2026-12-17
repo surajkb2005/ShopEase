@@ -57,10 +57,11 @@ if the implementation requires it.
 
 ## Phase checklist
 
-Phases 0–6 are **Complete locally**; public deployment verification is
-pending. Phases 7–8 are **Not started**. Proceed phase by phase after the user
-reviews and approves. Record a brief change summary, tests, and any remaining
-issue here, then stop at that phase's acceptance criteria.
+Phases 0–6 are **Complete locally**; Phase 7 deployment preparation is
+documented, but live verification is waiting for cloud resource setup. Phase 8
+is **Not started**. Proceed phase by phase after the user reviews and approves.
+Record a brief change summary, tests, and any remaining issue here, then stop
+at that phase's acceptance criteria.
 
 | Phase | Goal and planned work | What/how to test | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
@@ -71,7 +72,7 @@ issue here, then stop at that phase's acceptance criteria.
 | 4. Dynamic totals | Calculate prices and totals from current database product data; add JSON cart updates and progressive enhancement. | Run `npm test`; in a browser change a cart quantity and verify line total, grand total, and counts update without navigation; refresh to compare. | Totals update without reload and remain correct after refresh. | Local complete; live pending |
 | 5. Checkout and order summary | Validate customer details; place orders transactionally; guard stock; handle repeated checkout tokens; show the order only to its placing session. | Run `npm test`; against a separate local test database test empty-cart redirect, invalid form, successful checkout, correct order details, stock reduction/rollback, concurrent repeated token, and session-only access. | A valid purchase creates one correct order and updates stock safely. | Local complete; live pending |
 | 6. Hardening and tests | Add security middleware, request limits, friendly error pages, and automated tests against a separate test database. | Run `npm test`; optionally set `TEST_DATABASE_URL` to a separate local `*_test` database and run `npm run test:db`. | Automated tests pass; errors do not expose stack traces; database tests use isolated local data. | Local complete; live pending |
-| 7. Final deployment check | Seed production data and verify the full deployed flow and logs. | In a private browser window and on a phone, complete a purchase flow; review deployment logs for errors. | A new visitor can complete the flow on the live URL. | Not started |
+| 7. Final deployment check | Initialize the hosted database and verify the deployed flow and logs using fictional customer details. | Open `/health` and `/`; test product, cart, checkout, order summary, stock update, session-only access, and Render logs. | Public app works end-to-end without unexpected errors. | Deployment preparation documented; waiting for cloud setup |
 | 8. README and submission | Complete setup, configuration, test, design-decision, limitation, and submission documentation. | Follow README instructions from a fresh clone and replay its sample test flow. | Repository documentation is usable by a reviewer; final checklist is complete. | Not started |
 
 ## Phase update log
@@ -161,6 +162,16 @@ issue here, then stop at that phase's acceptance criteria.
   JavaScript syntax and `git diff --check` pass; `npm audit` reports zero
   vulnerabilities.
 - Follow-up: Public deployment verification remains pending the Render deploy.
+
+### Phase 7 — Deployment preparation documented; live verification pending
+- Updated: Documented the free-tier Render and TiDB setup path, hosted schema
+  initialization, safe fictional-data test flow, and free-tier limitations in
+  the README.
+- Tested: Confirmed `render.yaml` uses Render's free web-service plan and the
+  repository is synced with `origin/main`. The public service and database are
+  not yet available to verify.
+- Follow-up: Create the TiDB Starter instance and Render Blueprint service,
+  initialize the hosted schema, then verify the public app and logs.
 
 For each completed phase, add one concise entry in this format:
 
