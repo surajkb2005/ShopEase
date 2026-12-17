@@ -1,7 +1,7 @@
 # ShopEase
 
 ShopEase is a small e-commerce MVP with a product catalogue, shopping cart,
-checkout, and order summary. Payments and user accounts are outside the current
+user accounts, checkout, and order history. Payments are outside the current
 scope.
 
 ## Live Demo
@@ -12,7 +12,8 @@ scope.
 The public Render site is available. Read-only checks confirmed the home page,
 health endpoint, product detail, and empty cart. A live checkout was not
 submitted because it would store an order and customer details; use a local
-test database for full checkout verification.
+test database for full checkout verification. The current source adds accounts
+and requires sign-in to check out; these updates are not live until deployed.
 
 The phase-by-phase scope, progress, and testing instructions are maintained in
 [BUILD_PROGRESS.md](./BUILD_PROGRESS.md).
@@ -43,7 +44,8 @@ If `.env` already exists, skip the copy command.
 Set `DATABASE_URL` in `.env` to a MySQL account that can access the `shop`
 database, and replace the `SESSION_SECRET` placeholder with a random private
 value. Keep credentials out of Git. For local MySQL, set `DB_SSL=false`; set it
-to `true` for the hosted TiDB connection.
+to `true` for the hosted TiDB connection. Run `npm run db:setup` after updating
+to apply the account schema migration while preserving existing orders.
 
 Check the product catalogue and cart in a browser at `http://localhost:3000`.
 Sessions are stored in the MySQL `sessions` table and the server waits for that
@@ -69,11 +71,12 @@ npm run test:db
 
 The test refuses remote hosts or database names that do not end in `_test`. It
 checks order idempotency, concurrent checkout submissions, stock reduction, and
-transaction rollback, then removes its temporary records.
+transaction rollback, account ownership, and profile updates, then removes its
+temporary records.
 
-On the cart page, change the quantity and move focus away from the field. The
-line total, cart total, and item counts update without a page reload. The
-Update button remains available as a regular form fallback.
+On the cart page, line totals, cart total, and item counts update while typing;
+the quantity is saved to the server shortly after editing. The Update button
+remains available as a regular form fallback.
 
 Checkout validates delivery details, checks stock inside a database
 transaction, and stores an order summary in the placing session. Replaying a
@@ -86,8 +89,12 @@ Payment details are not collected.
   from the database, not trusted from browser input.
 - Cart state is held in server-side sessions. Checkout uses a database
   transaction and a unique token to avoid duplicate orders on replay.
-- Order summaries are available only in the session that placed the order.
-- There are no user accounts, payment processing, admin tools, or production
+- Order summaries are available to the placing session; signed-in users also
+  have account-scoped order history.
+- Accounts store a unique email, securely hashed password, and delivery
+  profile. Checkout requires sign-in, and registered users can view their order
+  history. Email verification and password reset are not included.
+- There is no payment processing, admin tools, or production
   operations/monitoring. This is a learning/demo MVP, not a production shop.
 
 The app also enables Helmet security headers, limits URL-encoded POST bodies to
@@ -114,14 +121,16 @@ controls.
    `SESSION_SECRET`, and asks for `DATABASE_URL`.
 3. Add the TiDB connection URL as Render's `DATABASE_URL` secret and keep
    `DB_SSL=true`. Do not put credentials in Git or chat.
-4. Initialize the new database from a trusted local machine: set `DATABASE_URL`
-   to the TiDB URL and `DB_SSL=true` in the local environment, then run
+4. Initialize the database from a trusted local machine: set `DATABASE_URL` to
+   the TiDB URL and `DB_SSL=true` in the local environment, then run
    `npm run db:setup`. This creates the tables and inserts the sample products;
-   the app does not seed a new database automatically.
+   the app does not seed a new database automatically. For an existing
+   deployment database, rerun setup to apply the account migration before
+   deploying the updated source.
 5. Open the Render URL. Confirm `/health` returns `{"status":"ok"}` and the
-   product catalogue loads. Test cart and checkout using fictional customer
-   details, then confirm the order summary, stock update, and session-only
-   access. Check Render logs for errors.
+   product catalogue loads. Register using fictional details, test cart and
+   checkout, then confirm the order summary, stock update, and account order
+   history. Check Render logs for errors.
 
 The deployment is verified only after the public flow and logs are checked.
 Use disposable test data; the checkout stores customer details in the hosted
@@ -137,13 +146,17 @@ tests at the hosted database.
 
 For a manual end-to-end test, use the local app and test database:
 
-1. Browse products, open a detail page, add an item, and update its quantity.
-2. Confirm line totals, cart total, and item counts; remove an item.
-3. Submit invalid checkout details and confirm validation messages.
-4. Place an order using fictional customer details. Confirm the order summary,
-   total, reduced stock, and empty cart.
-5. Replay the same checkout token and confirm only one order exists. Open the
-   order in another session and confirm access is denied.
+1. Browse products, open a detail page, add a chosen quantity, and confirm the
+   cart count changes without leaving the page.
+2. Change a cart quantity and confirm line totals and the order total update
+   immediately; refresh or go back and confirm the saved values remain current.
+3. Create an account with fictional details and confirm those details prefill
+   checkout. Sign out and confirm checkout asks for sign-in.
+4. Submit invalid checkout details and confirm validation messages.
+5. Place an order using fictional details. Confirm the order summary, total,
+   reduced stock, empty cart, and the order in account history.
+6. Replay the same checkout token and confirm only one order exists. Confirm a
+   different account cannot view the order.
 
 The public smoke checks are read-only. Do not submit a live checkout unless you
 intend to create a persistent order record; the app does not process payments.

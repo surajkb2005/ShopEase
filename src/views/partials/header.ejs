@@ -4,6 +4,11 @@
         <nav aria-label="Main navigation">
           <a href="/">Products</a>
           <a class="cart-count" href="/cart" aria-label="Cart items">Cart <strong data-cart-count><%= cartCount %></strong></a>
+          <% if (currentUser) { %>
+            <a href="/account">Account</a>
+          <% } else { %>
+            <a href="/login">Sign in</a>
+          <% } %>
         </nav>
       </div>
     </header>

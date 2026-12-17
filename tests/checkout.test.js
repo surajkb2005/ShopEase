@@ -15,6 +15,8 @@ const product = {
   image_url: '/images/audio.svg',
 };
 const orderId = 'c0a80123-4567-489a-8abc-123456789abc';
+const testUserId = 'd0a80123-4567-489a-8abc-123456789abc';
+const testPassword = 'test-passphrase-123';
 const validCustomer = {
   name: 'Avery Customer',
   email: 'avery@example.test',
@@ -59,20 +61,56 @@ function createTestApp(orderOverrides = {}) {
         ],
       };
     },
+    async listOrdersForUser() {
+      return [];
+    },
     ...orderOverrides,
+  };
+
+  const users = {
+    async createUser(profile) {
+      return { id: testUserId, ...profile };
+    },
+    async authenticate(email, password) {
+      return email === validCustomer.email && password === testPassword
+        ? { id: testUserId, ...validCustomer }
+        : null;
+    },
+    async getProfile(id) {
+      return id === testUserId ? { id, ...validCustomer } : null;
+    },
   };
 
   return createApp({
     products: productService,
     cart: createCartService(productService),
     orders,
+    users,
     sessionStore: new session.MemoryStore(),
     sessionSecret: 'test-session-secret-with-sufficient-length',
   });
 }
 
+async function signIn(agent) {
+  const login = await agent.get('/login').expect(200);
+  const csrfToken = login.text.match(/name="_csrf" value="([^"]+)"/)?.[1];
+  assert.ok(csrfToken);
+
+  await agent
+    .post('/login')
+    .type('form')
+    .send({
+      _csrf: csrfToken,
+      email: validCustomer.email,
+      password: testPassword,
+      returnTo: 'checkout',
+    })
+    .expect(303);
+}
+
 async function createCartAgent(app, quantity = 2) {
   const agent = request.agent(app);
+  await signIn(agent);
   const productPage = await agent.get('/products/42').expect(200);
   const csrfToken = productPage.text.match(/name="_csrf" value="([^"]+)"/)?.[1];
   assert.ok(csrfToken);
@@ -93,8 +131,15 @@ function getCheckoutToken(html) {
 }
 
 test('checkout redirects to cart when the cart is empty', async () => {
-  const response = await request(createTestApp()).get('/checkout').expect(303);
+  const agent = request.agent(createTestApp());
+  await signIn(agent);
+  const response = await agent.get('/checkout').expect(303);
   assert.equal(response.headers.location, '/cart');
+});
+
+test('checkout requires a signed-in account', async () => {
+  const response = await request(createTestApp()).get('/checkout').expect(303);
+  assert.equal(response.headers.location, '/login?returnTo=checkout');
 });
 
 test('checkout previews current items and preserves invalid form values', async () => {
@@ -122,8 +167,8 @@ test('checkout previews current items and preserves invalid form values', async 
 
   assert.match(response.text, /Please correct the highlighted fields/);
   assert.match(response.text, /value="Sam"/);
-  assert.match(response.text, /value="not-an-email"/);
-  assert.match(response.text, /Enter a valid email address/);
+  assert.match(response.text, /value="avery@example\.test"/);
+  assert.match(response.text, /Enter a valid phone number/);
 });
 
 test('valid checkout redirects to an order visible only to its session', async () => {

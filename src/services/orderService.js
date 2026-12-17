@@ -19,7 +19,7 @@ function createOrderService(poolProvider = getPool) {
     return orders[0]?.id || null;
   }
 
-  async function placeOrder(cart, customer, token) {
+  async function placeOrder(cart, customer, token, userId = null) {
     const existingOrderId = await findOrderIdByToken(token);
     if (existingOrderId) return existingOrderId;
 
@@ -51,8 +51,8 @@ function createOrderService(poolProvider = getPool) {
       const orderId = crypto.randomUUID();
       await connection.execute(
         `INSERT INTO orders
-          (id, checkout_token, customer_name, email, phone, address, city, postal_code, total_cents)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+          (id, checkout_token, customer_name, email, phone, address, city, postal_code, user_id, total_cents)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
         [
           orderId,
           token,
@@ -62,6 +62,7 @@ function createOrderService(poolProvider = getPool) {
           customer.address,
           customer.city,
           customer.postalCode,
+          userId,
         ]
       );
 
@@ -115,6 +116,21 @@ function createOrderService(poolProvider = getPool) {
         'UPDATE orders SET total_cents = ? WHERE id = ?',
         [totalCents, orderId]
       );
+      if (userId) {
+        await connection.execute(
+          `UPDATE users
+           SET name = ?, phone = ?, address = ?, city = ?, postal_code = ?
+           WHERE id = ?`,
+          [
+            customer.name,
+            customer.phone,
+            customer.address,
+            customer.city,
+            customer.postalCode,
+            userId,
+          ]
+        );
+      }
       await connection.commit();
       transactionStarted = false;
       return orderId;
@@ -134,15 +150,13 @@ function createOrderService(poolProvider = getPool) {
     }
   }
 
-  async function getOrderById(id) {
+  async function getOrderById(id, userId) {
     const pool = poolProvider();
-    const [orders] = await pool.execute(
-      `SELECT id, customer_name, email, phone, address, city, postal_code,
-              total_cents, created_at
-       FROM orders
-       WHERE id = ?`,
-      [id]
-    );
+    const query = `SELECT id, customer_name, email, phone, address, city, postal_code,
+                          total_cents, created_at
+                   FROM orders
+                   WHERE id = ?${userId ? ' AND user_id = ?' : ''}`;
+    const [orders] = await pool.execute(query, userId ? [id, userId] : [id]);
     if (!orders[0]) return null;
 
     const [items] = await pool.execute(
@@ -155,7 +169,19 @@ function createOrderService(poolProvider = getPool) {
     return { order: orders[0], items };
   }
 
-  return { placeOrder, getOrderById };
+  async function listOrdersForUser(userId) {
+    const [orders] = await poolProvider().execute(
+      `SELECT id, total_cents, created_at
+       FROM orders
+       WHERE user_id = ?
+       ORDER BY created_at DESC
+       LIMIT 50`,
+      [userId]
+    );
+    return orders;
+  }
+
+  return { placeOrder, getOrderById, listOrdersForUser };
 }
 
 module.exports = {

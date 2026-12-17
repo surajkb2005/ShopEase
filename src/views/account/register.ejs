@@ -1,0 +1,64 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/header', { cartCount }) %>
+    <main class="container page-content account-page">
+      <section class="page-intro">
+        <p class="eyebrow">YOUR SHOPEASE ACCOUNT</p>
+        <h1>Create an account</h1>
+        <p>Your details will be saved for checkout and order history.</p>
+      </section>
+
+      <% if (error) { %>
+        <p class="form-error" role="alert"><%= error %></p>
+      <% } %>
+
+      <form class="account-form" method="post" action="/register">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="returnTo" value="<%= returnTo %>">
+        <div class="form-field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" autocomplete="name" maxlength="100" value="<%= customer.name || '' %>" required>
+          <% if (errors.name) { %><p class="field-error"><%= errors.name %></p><% } %>
+        </div>
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="254" value="<%= customer.email || '' %>" required>
+          <% if (errors.email) { %><p class="field-error"><%= errors.email %></p><% } %>
+        </div>
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+          <p class="field-hint">Use at least 12 characters. Passwords are securely hashed.</p>
+          <% if (errors.password) { %><p class="field-error"><%= errors.password %></p><% } %>
+        </div>
+        <div class="form-field">
+          <label for="confirmPassword">Confirm password</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+          <% if (errors.confirmPassword) { %><p class="field-error"><%= errors.confirmPassword %></p><% } %>
+        </div>
+        <div class="form-field">
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" value="<%= customer.phone || '' %>" required>
+          <% if (errors.phone) { %><p class="field-error"><%= errors.phone %></p><% } %>
+        </div>
+        <div class="form-field">
+          <label for="address">Delivery address</label>
+          <input id="address" name="address" autocomplete="street-address" maxlength="300" value="<%= customer.address || '' %>" required>
+          <% if (errors.address) { %><p class="field-error"><%= errors.address %></p><% } %>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="city">City</label>
+            <input id="city" name="city" autocomplete="address-level2" maxlength="100" value="<%= customer.city || '' %>" required>
+            <% if (errors.city) { %><p class="field-error"><%= errors.city %></p><% } %>
+          </div>
+          <div class="form-field">
+            <label for="postalCode">Postal code</label>
+            <input id="postalCode" name="postalCode" autocomplete="postal-code" maxlength="20" value="<%= customer.postalCode || '' %>" required>
+            <% if (errors.postalCode) { %><p class="field-error"><%= errors.postalCode %></p><% } %>
+          </div>
+        </div>
+        <button class="button" type="submit">Create account</button>
+        <p>Already registered? <a href="/login">Sign in</a></p>
+      </form>
+    </main>
+<%- include('../partials/footer') %>

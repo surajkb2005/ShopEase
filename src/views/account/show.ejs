@@ -1,0 +1,23 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/header', { cartCount }) %>
+    <main class="container page-content account-page">
+      <section class="page-intro">
+        <p class="eyebrow">YOUR SHOPEASE ACCOUNT</p>
+        <h1>Hello, <%= user.name %></h1>
+        <p>Your saved contact and delivery details are used at checkout.</p>
+      </section>
+
+      <section class="account-details">
+        <h2>Saved details</h2>
+        <p><strong>Email:</strong> <%= user.email %></p>
+        <p><strong>Phone:</strong> <%= user.phone %></p>
+        <address><%= user.address %><br><%= user.city %>, <%= user.postalCode %></address>
+      </section>
+      <p><a class="button button-link" href="/account/orders">View order history</a></p>
+      <form method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="small-button" type="submit">Sign out</button>
+      </form>
+    </main>
+    <script src="/js/private-page.js" defer></script>
+<%- include('../partials/footer') %>

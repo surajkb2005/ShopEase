@@ -47,6 +47,8 @@ test('product detail renders stock and description', async () => {
   assert.match(response.text, /Demo Headphones/);
   assert.match(response.text, /3 available/);
   assert.match(response.text, /Comfortable headphones/);
+  assert.match(response.text, /data-add-to-cart-form/);
+  assert.match(response.text, /\/js\/product\.js/);
 });
 
 test('out-of-stock product is clearly marked unavailable', async () => {

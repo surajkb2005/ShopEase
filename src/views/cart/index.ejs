@@ -22,7 +22,7 @@
         <section class="cart-layout" aria-label="Shopping cart">
           <div class="cart-items" data-cart-items>
             <% items.forEach((item) => { %>
-              <article class="cart-item" data-cart-item data-product-id="<%= item.id %>">
+              <article class="cart-item" data-cart-item data-product-id="<%= item.id %>" data-unit-price-cents="<%= item.price_cents %>">
                 <a class="cart-item-image" href="/products/<%= item.id %>">
                   <img src="<%= item.image_url %>" alt="">
                 </a>

@@ -1,0 +1,31 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/header', { cartCount }) %>
+    <main class="container page-content account-page">
+      <a class="back-link" href="/account">← Your account</a>
+      <section class="page-intro">
+        <p class="eyebrow">YOUR SHOPEASE ACCOUNT</p>
+        <h1>Order history</h1>
+      </section>
+
+      <% if (orders.length === 0) { %>
+        <section class="empty-state">
+          <h2>No orders yet.</h2>
+          <p>Your orders will appear here after checkout.</p>
+          <a class="button button-link" href="/">Browse products</a>
+        </section>
+      <% } else { %>
+        <section class="account-order-list" aria-label="Your orders">
+          <% orders.forEach((order) => { %>
+            <article class="account-order">
+              <div>
+                <h2>Order placed <%= formatDate(order.created_at) %></h2>
+                <p><%= formatPrice(order.total_cents) %></p>
+              </div>
+              <a href="/orders/<%= order.id %>">View order</a>
+            </article>
+          <% }) %>
+        </section>
+      <% } %>
+    </main>
+    <script src="/js/private-page.js" defer></script>
+<%- include('../partials/footer') %>

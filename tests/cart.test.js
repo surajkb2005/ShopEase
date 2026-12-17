@@ -70,6 +70,25 @@ test('adding the same product increases its session quantity', async () => {
   assert.match(cart.text, /\$159\.98/);
 });
 
+test('JSON add-to-cart returns the requested quantity and updated count', async () => {
+  const agent = request.agent(createTestApp());
+  const csrfToken = await getCsrfToken(agent);
+
+  const added = await agent
+    .post('/cart/items')
+    .set('Accept', 'application/json')
+    .set('X-CSRF-Token', csrfToken)
+    .type('form')
+    .send({ productId: '42', quantity: '3' })
+    .expect(200);
+
+  assert.equal(added.body.count, 3);
+  assert.equal(added.body.items[0].quantity, 3);
+  const cart = await agent.get('/cart').expect(200);
+  assert.match(cart.text, /value="3"/);
+  assert.match(cart.text, /\$239\.97/);
+});
+
 test('cart quantity can be updated and item removed', async () => {
   const agent = request.agent(createTestApp());
   const csrfToken = await getCsrfToken(agent);

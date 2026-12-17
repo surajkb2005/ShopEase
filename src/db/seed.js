@@ -1,6 +1,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { closePool, getPool } = require('./pool');
+const { ensureOrderUserReference } = require('./migrations');
 
 const products = [
   {
@@ -76,6 +77,7 @@ async function seed() {
   for (const statement of schema.split(';').map((part) => part.trim()).filter(Boolean)) {
     await pool.query(statement);
   }
+  await ensureOrderUserReference(pool);
   for (const product of products) {
     await pool.execute(
       `INSERT INTO products (name, description, price_cents, stock, image_url)

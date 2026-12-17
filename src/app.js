@@ -5,6 +5,8 @@ const { rateLimit } = require('express-rate-limit');
 const createSessionMiddleware = require('./middleware/session');
 const csrf = require('./middleware/csrf');
 const cartLocals = require('./middleware/cartLocals');
+const createCurrentUserMiddleware = require('./middleware/currentUser');
+const createAccountRouter = require('./routes/account');
 const createProductRouter = require('./routes/products');
 const createCartRouter = require('./routes/cart');
 const createCheckoutRouter = require('./routes/checkout');
@@ -12,11 +14,13 @@ const createOrdersRouter = require('./routes/orders');
 const productService = require('./services/productService');
 const cartService = require('./services/cartService');
 const orderService = require('./services/orderService');
+const userService = require('./services/userService');
 
 function createApp({
   products = productService,
   cart = cartService,
   orders = orderService,
+  users = userService,
   sessionStore,
   sessionSecret,
   postRateLimit = 30,
@@ -26,6 +30,7 @@ function createApp({
   app.set('trust proxy', 1);
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));
+  app.locals.currentUser = null;
   app.locals.formatPrice = (priceCents) =>
     new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -74,6 +79,8 @@ function createApp({
     res.status(200).json({ status: 'ok' });
   });
 
+  app.use(createCurrentUserMiddleware(users));
+  app.use(createAccountRouter({ users, orders }));
   app.use(createProductRouter(products));
   app.use(createCartRouter(cart));
   app.use(createCheckoutRouter({ cart, orders }));

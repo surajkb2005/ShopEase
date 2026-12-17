@@ -1,0 +1,29 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/header', { cartCount }) %>
+    <main class="container page-content account-page">
+      <section class="page-intro">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h1>Sign in</h1>
+        <p>Sign in to continue to checkout and view your orders.</p>
+      </section>
+
+      <% if (error) { %>
+        <p class="form-error" role="alert"><%= error %></p>
+      <% } %>
+
+      <form class="account-form" method="post" action="/login">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="returnTo" value="<%= returnTo %>">
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="254" value="<%= email %>" required>
+        </div>
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        </div>
+        <button class="button" type="submit">Sign in</button>
+        <p>New to ShopEase? <a href="/register<%= returnTo === 'checkout' ? '?returnTo=checkout' : '' %>">Create an account</a></p>
+      </form>
+    </main>
+<%- include('../partials/footer') %>

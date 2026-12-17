@@ -14,14 +14,16 @@
           <p class="detail-price"><%= formatPrice(product.price_cents) %></p>
           <p class="detail-description"><%= product.description %></p>
           <p class="stock-count"><%= product.stock > 0 ? `${product.stock} available` : 'Currently unavailable' %></p>
-          <form method="post" action="/cart/items">
+          <form method="post" action="/cart/items" data-add-to-cart-form>
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <input type="hidden" name="productId" value="<%= product.id %>">
             <label class="quantity-label" for="add-quantity">Quantity</label>
             <input class="quantity-input" id="add-quantity" name="quantity" type="number" min="1" max="10" value="1" required <%= product.stock > 0 ? '' : 'disabled' %>>
             <button class="button" type="submit" <%= product.stock > 0 ? '' : 'disabled' %>>Add to cart</button>
+            <p class="form-success" data-add-feedback role="status" aria-live="polite" hidden></p>
           </form>
         </div>
       </article>
     </main>
+    <script src="/js/product.js" defer></script>
 <%- include('../partials/footer') %>

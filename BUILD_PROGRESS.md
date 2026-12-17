@@ -6,12 +6,13 @@ is based on the supplied **E-Commerce Cart & Checkout MVP Build Guide**.
 ## Project scope
 
 - **Stack:** Node.js 24, Express 5, EJS, MySQL (`mysql2`), server-side sessions.
-- **Goal:** A product catalogue, persistent shopping cart, server-calculated
-  totals, checkout, and an order summary.
-- **Not included:** Payments, user accounts, admin tools, search, or coupons.
-- **Current state:** Phases 0–6 are complete locally. The public Render app
-  passes read-only checks for the home page, health endpoint, product detail,
-  and cart. Live checkout and deployment-log checks remain unverified.
+- **Goal:** A product catalogue, persistent shopping cart, user accounts,
+  checkout, and an order summary.
+- **Not included:** Payments, admin tools, search, or coupons.
+- **Current state:** Local cart updates and account/checkout flows are
+  implemented and tested. The public Render app passes read-only checks for the
+  home page, health endpoint, product detail, and cart. Live checkout and
+  deployment-log checks remain unverified.
 
 ## Application structure
 
@@ -21,25 +22,31 @@ src/
   server.js
   config.js
   db/
+    migrations.js
     pool.js
     schema.sql
     seed.js
   routes/
+    account.js
     products.js
     cart.js
     checkout.js
     orders.js
   services/
+    userService.js
     productService.js
     cartService.js
     orderService.js
   middleware/
+    currentUser.js
     session.js
     csrf.js
   validators/
+    account.js
     checkout.js
     cart.js
   views/
+    account/
     cart/
     checkout/
     errors/
@@ -180,10 +187,25 @@ remain pending. Phase 8 documentation is complete; automated tests pass.
 - Updated: Documented the implemented stack, actual source layout, local setup,
   test commands, design decisions, limitations, live demo, and safe verification
   instructions.
-- Tested: `npm test` passes (23 tests; the optional database test is skipped by
-  default); `npm audit` reports zero vulnerabilities; `git diff --check` passes.
+- Tested: `npm test` passes (29 passed; the optional database test is skipped
+  by default); `npm audit` reports zero vulnerabilities; `git diff --check`
+  passes.
 - Follow-up: The live checkout remains untested to avoid creating an order with
   customer data on the public database.
+
+### Cart and account follow-up — Local implementation
+- Updated: Cart totals now update as quantity fields change and changes save in
+  sequence. Product add-to-cart confirms the chosen amount without navigating
+  away. Added account registration/sign-in/out, saved contact and delivery
+  details, login-required checkout, and per-account order history. Passwords
+  are scrypt-hashed; no email verification or password reset is included.
+- Tested: `npm test` passes; `npm run test:db` passes against isolated local
+  `shop_test`; browser checks confirmed immediate cart totals, persisted values
+  after reload/back, and adding a chosen quantity without leaving the product
+  page.
+- Follow-up: Run `npm run db:setup` against any existing deployment database
+  before deploying these changes. Public account/checkout flows are not yet
+  deployed or tested.
 
 For each completed phase, add one concise entry in this format:
 

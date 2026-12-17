@@ -61,6 +61,7 @@ function createCartRouter(service = cartService) {
         parsed.data.productId,
         parsed.data.quantity
       );
+      if (wantsJson(req)) return renderCart(req, res);
       return res.redirect(303, '/cart');
     } catch (error) {
       if (!(error instanceof CartError)) throw error;

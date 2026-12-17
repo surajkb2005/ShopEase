@@ -11,7 +11,25 @@ function createCheckoutRouter({
 } = {}) {
   const router = express.Router();
 
-  async function renderCheckout(req, res, { status = 200, customer = {}, errors = {}, error } = {}) {
+  function savedCustomer(req) {
+    const user = req.currentUser || {};
+    return {
+      name: user.name || '',
+      email: user.email || '',
+      phone: user.phone || '',
+      address: user.address || '',
+      city: user.city || '',
+      postalCode: user.postalCode || '',
+    };
+  }
+
+  async function renderCheckout(req, res, options = {}) {
+    const {
+      status = 200,
+      customer = savedCustomer(req),
+      errors = {},
+      error,
+    } = options;
     const summary = await cart.getCart(req.session.cart || {});
     return res.status(status).render('checkout/index', {
       title: 'ShopEase | Checkout',
@@ -27,7 +45,7 @@ function createCheckoutRouter({
     const body = req.body || {};
     return {
       name: body.name || '',
-      email: body.email || '',
+      email: req.currentUser.email,
       phone: body.phone || '',
       address: body.address || '',
       city: body.city || '',
@@ -42,6 +60,9 @@ function createCheckoutRouter({
   }
 
   router.get('/checkout', async (req, res) => {
+    if (!req.currentUser) {
+      return res.redirect(303, '/login?returnTo=checkout');
+    }
     if (!Object.keys(req.session.cart || {}).length) {
       return res.redirect(303, '/cart');
     }
@@ -50,6 +71,9 @@ function createCheckoutRouter({
   });
 
   router.post('/checkout', async (req, res) => {
+    if (!req.currentUser) {
+      return res.redirect(303, '/login?returnTo=checkout');
+    }
     const customer = getCustomer(req);
     const parsed = checkoutSchema.safeParse({
       checkoutToken: req.body?.checkoutToken,
@@ -79,7 +103,8 @@ function createCheckoutRouter({
       const orderId = await orders.placeOrder(
         req.session.cart || {},
         parsed.data,
-        parsed.data.checkoutToken
+        parsed.data.checkoutToken,
+        req.currentUser.id
       );
       req.session.orderIds = [...new Set([...(req.session.orderIds || []), orderId])];
       req.session.cart = {};
