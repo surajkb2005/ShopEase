@@ -38,6 +38,9 @@ test('home page renders products, prices, and local images', async () => {
   assert.match(response.text, /Demo Headphones/);
   assert.match(response.text, /\$79\.99/);
   assert.match(response.text, /\/images\/audio\.svg/);
+  assert.match(response.text, /data-add-to-cart-form/);
+  assert.match(response.text, /Add to cart/);
+  assert.match(response.text, /data-category-filter="audio"/);
 });
 
 test('product detail renders stock and description', async () => {

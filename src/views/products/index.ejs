@@ -1,10 +1,46 @@
 <%- include('../partials/head', { title }) %>
 <%- include('../partials/header', { cartCount }) %>
     <main class="container page-content">
-      <section class="page-intro">
-        <p class="eyebrow">WELCOME TO SHOEASE</p>
-        <h1>Find something useful.</h1>
-        <p>Explore a few everyday favourites, picked for work, home, and on the go.</p>
+      <section class="shop-hero">
+        <div class="shop-hero-copy">
+          <p class="eyebrow">A LITTLE BETTER, EVERY DAY</p>
+          <h1>Good things for your everyday.</h1>
+          <p>Thoughtful picks for your desk, your downtime, and everywhere in between.</p>
+          <a class="button hero-button" href="#shop-products">Explore the collection <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <span class="hero-art-circle"></span>
+          <img src="/images/carry.svg" alt="">
+        </div>
+      </section>
+
+      <section class="shop-section" id="shop-products" aria-labelledby="shop-heading">
+        <div class="shop-heading">
+          <div>
+            <p class="eyebrow">THE GOOD STUFF</p>
+            <h2 id="shop-heading">Shop the collection</h2>
+          </div>
+          <% if (products.length > 0) { %>
+            <p class="product-count" data-product-count aria-live="polite"><%= products.length %> items</p>
+          <% } %>
+        </div>
+
+        <% if (products.length > 0) { %>
+          <div class="shop-controls">
+            <div class="category-filters" role="group" aria-label="Filter products by category">
+              <button class="filter-chip is-active" type="button" data-category-filter="all" aria-pressed="true">All items</button>
+              <button class="filter-chip" type="button" data-category-filter="audio" aria-pressed="false">Audio</button>
+              <button class="filter-chip" type="button" data-category-filter="desk" aria-pressed="false">Desk</button>
+              <button class="filter-chip" type="button" data-category-filter="carry" aria-pressed="false">On the go</button>
+              <button class="filter-chip" type="button" data-category-filter="paper" aria-pressed="false">Home &amp; paper</button>
+            </div>
+            <label class="product-search">
+              <span class="visually-hidden">Search products</span>
+              <span aria-hidden="true">⌕</span>
+              <input type="search" placeholder="Find your next favourite" data-product-search>
+            </label>
+          </div>
+        <% } %>
       </section>
 
       <% if (products.length === 0) { %>
@@ -13,9 +49,9 @@
           <p>Please check back soon.</p>
         </section>
       <% } else { %>
-        <section class="product-grid" aria-label="Products">
+        <section class="product-grid" aria-label="Products" data-product-grid>
           <% products.forEach((product) => { %>
-            <article class="product-card">
+            <article class="product-card" data-product-card data-category="<%= product.image_url.split('/').pop().replace('.svg', '') %>">
               <a class="product-image-link" href="/products/<%= product.id %>" aria-label="View <%= product.name %>">
                 <img class="product-image" src="<%= product.image_url %>" alt="">
               </a>
@@ -24,12 +60,26 @@
                   <%= product.stock > 0 ? 'In stock' : 'Out of stock' %>
                 </p>
                 <h2><a href="/products/<%= product.id %>"><%= product.name %></a></h2>
+                <p class="product-card-description"><%= product.description %></p>
                 <p class="product-price"><%= formatPrice(product.price_cents) %></p>
-                <a class="text-link" href="/products/<%= product.id %>">View details <span aria-hidden="true">→</span></a>
+                <div class="product-card-actions">
+                  <form method="post" action="/cart/items" data-add-to-cart-form>
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="productId" value="<%= product.id %>">
+                    <input type="hidden" name="quantity" value="1">
+                    <button class="button card-add-button" type="submit" <%= product.stock > 0 ? '' : 'disabled' %>>
+                      <%= product.stock > 0 ? 'Add to cart' : 'Sold out' %>
+                    </button>
+                    <p class="form-success card-add-feedback" data-add-feedback role="status" aria-live="polite" hidden></p>
+                  </form>
+                  <a class="text-link" href="/products/<%= product.id %>">Details <span aria-hidden="true">→</span></a>
+                </div>
               </div>
             </article>
           <% }) %>
+          <p class="empty-filter-state" data-empty-filter hidden>No products match that search. Try another category or search.</p>
         </section>
       <% } %>
     </main>
+    <script src="/js/product.js" defer></script>
 <%- include('../partials/footer') %>

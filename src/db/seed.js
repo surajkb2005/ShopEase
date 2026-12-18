@@ -68,6 +68,118 @@ const products = [
     stock: 50,
     imageUrl: '/images/paper.svg',
   },
+  {
+    name: 'Wireless Earbuds',
+    description:
+      'Lightweight wireless earbuds with a pocket-sized charging case for commutes and calls.',
+    priceCents: 5999,
+    stock: 28,
+    imageUrl: '/images/audio.svg',
+  },
+  {
+    name: 'USB-C Desktop Microphone',
+    description:
+      'A plug-and-play desktop microphone for clearer calls, classes, and recordings.',
+    priceCents: 6499,
+    stock: 11,
+    imageUrl: '/images/audio.svg',
+  },
+  {
+    name: 'Noise-Isolating Earphones',
+    description:
+      'Comfort-fit wired earphones with an in-line microphone and easy-to-pack cable.',
+    priceCents: 1999,
+    stock: 34,
+    imageUrl: '/images/audio.svg',
+  },
+  {
+    name: 'Wireless Mouse',
+    description:
+      'A smooth, quiet wireless mouse with a comfortable shape for all-day use.',
+    priceCents: 2799,
+    stock: 26,
+    imageUrl: '/images/desk.svg',
+  },
+  {
+    name: 'Laptop Stand',
+    description:
+      'A sturdy angled stand that lifts your laptop for a more comfortable desk setup.',
+    priceCents: 4299,
+    stock: 16,
+    imageUrl: '/images/desk.svg',
+  },
+  {
+    name: 'Desk Mat',
+    description:
+      'A soft, easy-clean desk mat that gives your keyboard and mouse a tidy home.',
+    priceCents: 2299,
+    stock: 19,
+    imageUrl: '/images/desk.svg',
+  },
+  {
+    name: 'Reusable Cable Ties',
+    description:
+      'A set of reusable cable ties to keep chargers and desk cables neatly together.',
+    priceCents: 699,
+    stock: 60,
+    imageUrl: '/images/desk.svg',
+  },
+  {
+    name: 'Compact Travel Umbrella',
+    description:
+      'A lightweight fold-away umbrella that fits neatly into a backpack or tote.',
+    priceCents: 1899,
+    stock: 22,
+    imageUrl: '/images/carry.svg',
+  },
+  {
+    name: 'Canvas Tote Bag',
+    description:
+      'A roomy everyday tote for groceries, books, and everything in between.',
+    priceCents: 1599,
+    stock: 25,
+    imageUrl: '/images/carry.svg',
+  },
+  {
+    name: 'Travel Organizer Pouch',
+    description:
+      'A zip-up pouch for keeping small accessories and travel essentials in one place.',
+    priceCents: 1299,
+    stock: 31,
+    imageUrl: '/images/carry.svg',
+  },
+  {
+    name: 'Weekly Planner',
+    description:
+      'An undated weekly planner with plenty of space for plans, notes, and priorities.',
+    priceCents: 1299,
+    stock: 40,
+    imageUrl: '/images/paper.svg',
+  },
+  {
+    name: 'Hardcover Journal',
+    description:
+      'A cloth-bound journal with smooth pages for notes, sketches, and daily reflections.',
+    priceCents: 1799,
+    stock: 27,
+    imageUrl: '/images/paper.svg',
+  },
+  {
+    name: 'Set of Fine-Liner Pens',
+    description:
+      'A set of smooth-writing fine-liner pens for lists, journaling, and creative notes.',
+    priceCents: 1099,
+    stock: 45,
+    imageUrl: '/images/paper.svg',
+  },
+  {
+    name: 'Stoneware Snack Bowl',
+    description:
+      'A versatile stoneware bowl for breakfast, snacks, or a relaxed cup of tea.',
+    priceCents: 2199,
+    stock: 14,
+    imageUrl: '/images/paper.svg',
+  },
 ];
 
 async function seed() {
