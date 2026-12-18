@@ -507,6 +507,197 @@ p {
   color: #66717c;
 }
 
+.confirmation-success {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.confirmation-success .eyebrow {
+  margin-bottom: 8px;
+}
+
+.confirmation-success h1 {
+  margin-bottom: 10px;
+}
+
+.success-mark-wrap {
+  position: relative;
+  display: inline-block;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 28px;
+}
+
+.success-mark {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border: 2px solid #54dd80;
+  border-radius: 50%;
+  background: #e9fff0;
+  box-shadow: 0 12px 34px rgb(0 184 74 / 28%), 0 0 0 10px rgb(0 184 74 / 9%);
+  color: #00a83f;
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 1;
+  animation: success-mark-pop 5s cubic-bezier(0.2, 1.5, 0.5, 1) both;
+}
+
+.success-pop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: success-spark 1.2s cubic-bezier(0.18, 0.7, 0.3, 1) 140ms 4 both;
+}
+
+.pop-one {
+  --pop-x: -66px;
+  --pop-y: -52px;
+  background: #f0b94e;
+}
+
+.pop-two {
+  --pop-x: -32px;
+  --pop-y: -68px;
+  background: #62af7b;
+  animation-delay: 80ms;
+}
+
+.pop-three {
+  --pop-x: 35px;
+  --pop-y: -68px;
+  width: 6px;
+  height: 6px;
+  background: #78b9d1;
+  animation-delay: 110ms;
+}
+
+.pop-four {
+  --pop-x: 66px;
+  --pop-y: -48px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e78d76;
+  animation-delay: 60ms;
+}
+
+.pop-five {
+  --pop-x: -69px;
+  --pop-y: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #62af7b;
+  animation-delay: 160ms;
+}
+
+.pop-six {
+  --pop-x: 68px;
+  --pop-y: 10px;
+  background: #f0b94e;
+  animation-delay: 100ms;
+}
+
+.pop-seven {
+  --pop-x: -61px;
+  --pop-y: 54px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e78d76;
+  animation-delay: 120ms;
+}
+
+.pop-eight {
+  --pop-x: -29px;
+  --pop-y: 68px;
+  background: #78b9d1;
+  animation-delay: 40ms;
+}
+
+.pop-nine {
+  --pop-x: 31px;
+  --pop-y: 68px;
+  width: 5px;
+  height: 5px;
+  background: #f0b94e;
+  animation-delay: 150ms;
+}
+
+.pop-ten {
+  --pop-x: 62px;
+  --pop-y: 54px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #62af7b;
+  animation-delay: 70ms;
+}
+
+.pop-eleven {
+  --pop-x: 0px;
+  --pop-y: -78px;
+  width: 5px;
+  height: 5px;
+  background: #e78d76;
+  animation-delay: 130ms;
+}
+
+.pop-twelve {
+  --pop-x: 0px;
+  --pop-y: 78px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f0b94e;
+  animation-delay: 90ms;
+}
+
+@keyframes success-mark-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.25) rotate(-20deg);
+  }
+
+  8% {
+    opacity: 1;
+    transform: scale(1.25) rotate(8deg);
+  }
+
+  14%,
+  90% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes success-spark {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3) rotate(0);
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--pop-x), var(--pop-y)) scale(0.65) rotate(150deg);
+  }
+}
+
 .order-meta {
   display: flex;
   flex-wrap: wrap;
@@ -554,13 +745,63 @@ p {
   gap: 16px;
 }
 
+.order-items > p:not(.order-total) {
+  margin-bottom: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid #e8eaee;
+}
+
 .order-items > p:last-child {
   margin-bottom: 0;
 }
 
 .order-items .order-total {
   margin-top: 18px;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
+
+.confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.confirmation-secondary-button {
+  border: 1px solid #d5e0d9;
+  background: #fff;
+  color: #245c4e;
+}
+
+.confirmation-secondary-button:hover:not(:disabled) {
+  border-color: #b6cbbf;
+  background: #f1f6f2;
+  color: #173c36;
+}
+
+@media (max-width: 600px) {
+  .confirmation-actions {
+    flex-direction: column;
+  }
+
+  .confirmation-actions .button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .success-mark {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .success-pop {
+    display: none;
+  }
+}
+
 
 .order-section address {
   padding: 20px;

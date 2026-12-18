@@ -191,6 +191,9 @@ test('valid checkout redirects to an order visible only to its session', async (
   assert.match(summary.text, /Demo Headphones × 2/);
   assert.match(summary.text, /\$159\.98/);
   assert.match(summary.text, /123 Example Street/);
+  assert.match(summary.text, /class="success-mark"/);
+  assert.match(summary.text, /class="success-pop pop-one"/);
+  assert.match(summary.text, /href="\/account\/orders">Back to order history/);
 
   const otherSession = await request(createTestApp())
     .get(response.headers.location)

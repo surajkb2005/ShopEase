@@ -2,9 +2,26 @@
 <%- include('../partials/header', { cartCount }) %>
     <main class="container page-content">
       <section class="order-confirmation">
-        <p class="eyebrow">ORDER PLACED</p>
-        <h1>Thank you, <%= order.customer_name %>.</h1>
-        <p class="confirmation-copy">Your order is confirmed. No payment was collected.</p>
+        <div class="confirmation-success" role="status" aria-live="polite">
+          <div class="success-mark-wrap" aria-hidden="true">
+            <span class="success-mark">✓</span>
+            <span class="success-pop pop-one"></span>
+            <span class="success-pop pop-two"></span>
+            <span class="success-pop pop-three"></span>
+            <span class="success-pop pop-four"></span>
+            <span class="success-pop pop-five"></span>
+            <span class="success-pop pop-six"></span>
+            <span class="success-pop pop-seven"></span>
+            <span class="success-pop pop-eight"></span>
+            <span class="success-pop pop-nine"></span>
+            <span class="success-pop pop-ten"></span>
+            <span class="success-pop pop-eleven"></span>
+            <span class="success-pop pop-twelve"></span>
+          </div>
+          <p class="eyebrow">ORDER PLACED</p>
+          <h1>Thank you, <%= order.customer_name %>.</h1>
+          <p class="confirmation-copy">Your order is confirmed. No payment was collected.</p>
+        </div>
         <div class="order-meta">
           <p><span>Order ID</span><strong><%= order.id %></strong></p>
           <p><span>Placed</span><strong><%= formatDate(order.created_at) %></strong></p>
@@ -33,7 +50,10 @@
             <%= order.phone %>
           </address>
         </section>
-        <a class="button button-link" href="/">Continue shopping</a>
+        <div class="confirmation-actions">
+          <a class="button" href="/">Continue shopping</a>
+          <a class="button confirmation-secondary-button" href="/account/orders">Back to order history</a>
+        </div>
       </section>
     </main>
     <script src="/js/private-page.js" defer></script>
