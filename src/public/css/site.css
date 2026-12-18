@@ -768,13 +768,13 @@ p {
   margin-top: 24px;
 }
 
-.confirmation-secondary-button {
+.button.confirmation-secondary-button {
   border: 1px solid #d5e0d9;
-  background: #fff;
-  color: #245c4e;
+  background: #e8f0ed;
+  color: #173c36;
 }
 
-.confirmation-secondary-button:hover:not(:disabled) {
+.button.confirmation-secondary-button:hover:not(:disabled) {
   border-color: #b6cbbf;
   background: #f1f6f2;
   color: #173c36;
@@ -856,6 +856,38 @@ p {
 
 .account-form .button {
   width: 100%;
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.account-actions form {
+  margin: 0;
+}
+
+.account-create-link {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 6px 12px;
+  border: 1px solid #b6cbbf;
+  border-radius: 7px;
+  background: #edf4ef;
+  color: #173c36;
+  font-weight: 650;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.account-create-link:hover {
+  border-color: #8eac9f;
+  background: #e1ece5;
 }
 
 .account-details {

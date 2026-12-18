@@ -23,7 +23,7 @@
           <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
         </div>
         <button class="button" type="submit">Sign in</button>
-        <p>New to ShopEase? <a href="/register<%= returnTo === 'checkout' ? '?returnTo=checkout' : '' %>">Create an account</a></p>
+        <p>New to ShopEase? <a class="account-create-link" href="/register<%= returnTo === 'checkout' ? '?returnTo=checkout' : '' %>">Create an account</a></p>
       </form>
     </main>
 <%- include('../partials/footer') %>

@@ -13,11 +13,13 @@
         <p><strong>Phone:</strong> <%= user.phone %></p>
         <address><%= user.address %><br><%= user.city %>, <%= user.postalCode %></address>
       </section>
-      <p><a class="button button-link" href="/account/orders">View order history</a></p>
-      <form method="post" action="/logout">
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <button class="small-button" type="submit">Sign out</button>
-      </form>
+      <div class="account-actions">
+        <a class="button" href="/account/orders">View order history</a>
+        <form method="post" action="/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="button confirmation-secondary-button" type="submit">Sign out</button>
+        </form>
+      </div>
     </main>
     <script src="/js/private-page.js" defer></script>
 <%- include('../partials/footer') %>
