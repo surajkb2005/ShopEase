@@ -9,11 +9,13 @@ scope.
 
 ## Project status
 
-The public Render site is available. Read-only checks confirmed the home page,
-health endpoint, product detail, and empty cart. A live checkout was not
-submitted because it would store an order and customer details; use a local
-test database for full checkout verification. The current source adds accounts
-and requires sign-in to check out; these updates are not live until deployed.
+The account-enabled app is deployed on Render at the live demo URL and is
+configured to use the hosted TiDB Cloud MySQL-compatible database through
+Render's `DATABASE_URL` setting with TLS enabled (`DB_SSL=true`). A read-only
+check confirmed the deployed sign-in page loads. The hosted account-schema
+migration and live registration, login, and checkout flow still need
+end-to-end verification; do not submit real customer details or orders while
+testing.
 
 The phase-by-phase scope, progress, and testing instructions are maintained in
 [BUILD_PROGRESS.md](./BUILD_PROGRESS.md).
@@ -101,41 +103,46 @@ The app also enables Helmet security headers, limits URL-encoded POST bodies to
 10 KB, rate-limits POST requests, and uses friendly error pages without sending
 stack traces to visitors.
 
-## Free test deployment
+## Render and TiDB deployment
 
-The Render Blueprint uses a free web service and TiDB Cloud Starter has a free
-monthly allowance. This can stay at $0 only while usage remains within both
-providers' current limits. Render free services sleep after 15 minutes without
-traffic and may take about a minute to wake; they are intended for testing and
-hobby projects, not production. See the [Render free plan
+The app is hosted as a Render web service and uses TiDB Cloud as its
+MySQL-compatible database. The Render service receives the database URL
+through the private `DATABASE_URL` environment setting; `DB_SSL=true` enables
+TLS. Credentials are not stored in this repository. The Render Blueprint uses
+a free web service and TiDB Cloud Starter has a free monthly allowance. This
+can stay at $0 only while usage remains within both providers' current limits.
+Render free services sleep after 15 minutes without traffic and may take about
+a minute to wake; they are intended for testing and hobby projects, not
+production. See the [Render free plan
 limits](https://render.com/docs/free) and [TiDB Cloud
 pricing](https://www.pingcap.com/pricing/) before creating resources. TiDB
 charges for usage beyond its free allowance, so review its usage and spend
 controls.
 
-1. In TiDB Cloud, create a **Starter** MySQL-compatible instance and a database
-   for ShopEase. Create database credentials and configure network access for
-   your setup machine and the Render service.
-2. In Render, choose **New → Blueprint**, connect the ShopEase repository, and
-   deploy `render.yaml`. It creates a free Node web service, generates
-   `SESSION_SECRET`, and asks for `DATABASE_URL`.
-3. Add the TiDB connection URL as Render's `DATABASE_URL` secret and keep
-   `DB_SSL=true`. Do not put credentials in Git or chat.
-4. Initialize the database from a trusted local machine: set `DATABASE_URL` to
-   the TiDB URL and `DB_SSL=true` in the local environment, then run
-   `npm run db:setup`. This creates the tables and inserts the sample products;
-   the app does not seed a new database automatically. For an existing
-   deployment database, rerun setup to apply the account migration before
-   deploying the updated source.
-5. Open the Render URL. Confirm `/health` returns `{"status":"ok"}` and the
-   product catalogue loads. Register using fictional details, test cart and
-   checkout, then confirm the order summary, stock update, and account order
-   history. Check Render logs for errors.
+### Hosted database setup
 
-The deployment is verified only after the public flow and logs are checked.
-Use disposable test data; the checkout stores customer details in the hosted
-database, and the sample app has no payment processing or production-grade
-operations.
+Before using accounts on a new or existing deployment, run `npm run db:setup`
+from a trusted local machine with `DATABASE_URL` set to the Render service's
+TiDB URL and `DB_SSL=true`. This creates or upgrades the schema, including the
+account tables and order relationship, and inserts any missing sample
+products. It does not replace existing products or orders. Never point this
+command at a test or unintended database, and keep the URL private.
+
+### Deployment verification
+
+The deployed sign-in page has been checked with a read-only request. To verify
+the complete deployed flow after the hosted database setup:
+
+1. Confirm `/health` returns `{"status":"ok"}` and the product catalogue loads.
+2. Register with fictional details, sign out, then sign in again to check that
+   the account persists.
+3. Test cart updates and checkout with fictional details; confirm the order
+   appears in that account's order history.
+4. Review Render logs for errors.
+
+Do not use real customer details for testing. Checkout creates a persistent
+order and stores delivery details in the hosted database; the app does not
+process payments or provide production-grade operations.
 
 ## Verification
 
